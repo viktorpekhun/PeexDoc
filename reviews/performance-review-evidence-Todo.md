@@ -15,15 +15,15 @@
 - **Status:** Done
 - **Verdict:** Covered for backend C# collections. The frontend was not examined.
 - **Evidence:**
-  1. **Retrieving collection items with filtering, sorting and paging.** [GetToDoItemsQueryHandler.cs:18-58](src/backend/ToDoList.Application/Features/Todos/Handlers/GetToDoItemsQueryHandler.cs#L18). Commits 7b45168 (`.Include(t => t.Tags)`), daf7ca7 (group filter) and 220c2e0 (status/tag filter and sort). No PR.
+  1. **Retrieving collection items with filtering, sorting and paging.** [GetToDoItemsQueryHandler.cs:18-58](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Application/Features/Todos/Handlers/GetToDoItemsQueryHandler.cs#L18). Commits 7b45168 (`.Include(t => t.Tags)`), daf7ca7 (group filter) and 220c2e0 (status/tag filter and sort). No PR.
      - Snippet: `if (request.TagIds is { Count: > 0 }) query = query.Where(t => t.Tags.Any(tag => request.TagIds.Contains(tag.Id)));` and a tuple `switch` for sorting. The result is projected with `Tags = t.Tags.Select(...).ToList()` into `PaginatedList<ToDoItemDto>.CreateAsync`.
      - Matches "retrieve collection items correctly". *Spot-check: blame on lines 18–30 confirmed by orchestrator.*
-  2. **Modifying a many-to-many collection.** [UpdateToDoItemCommandHandler.cs:20-34](src/backend/ToDoList.Application/Features/Todos/Handlers/UpdateToDoItemCommandHandler.cs#L20). Commits 7b45168, daf7ca7 and 2003af9.
+  2. **Modifying a many-to-many collection.** [UpdateToDoItemCommandHandler.cs:20-34](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Application/Features/Todos/Handlers/UpdateToDoItemCommandHandler.cs#L20). Commits 7b45168, daf7ca7 and 2003af9.
      - Snippet: `var tags = request.TagIds is { Count: > 0 } ? await context.Set<Tag>().Where(t => request.TagIds.Contains(t.Id)).ToListAsync(...) : new List<Tag>(); entity.Tags = tags;`
      - Matches "modify collection items".
-  3. **Adding items, plus a user-scoped list.** [AddTagCommandHandler.cs:15-32](src/backend/ToDoList.Application/Features/Tags/Handlers/AddTagCommandHandler.cs#L15). Commit 7b45168.
+  3. **Adding items, plus a user-scoped list.** [AddTagCommandHandler.cs:15-32](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Application/Features/Tags/Handlers/AddTagCommandHandler.cs#L15). Commit 7b45168.
      - Snippet: `context.Set<Tag>().Add(entity); await context.SaveChangesAsync(...)`.
-     - Related: [GetTagsQueryHandler.cs:15-31](src/backend/ToDoList.Application/Features/Tags/Handlers/GetTagsQueryHandler.cs#L15), `.Where(t => t.UserId == request.UserId).OrderBy(t => t.Name)`. Blame was not run on this file (single-author repo).
+     - Related: [GetTagsQueryHandler.cs:15-31](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Application/Features/Tags/Handlers/GetTagsQueryHandler.cs#L15), `.Where(t => t.UserId == request.UserId).OrderBy(t => t.Name)`. Blame was not run on this file (single-author repo).
   4. **Groups CRUD handlers** (`Features/Groups/Handlers/*`). Commits daf7ca7 and de50886. Weak, because the code is not quoted.
   5. **Unit tests for these handlers** in `tests/Application.UnitTests`. Commits 6938151 and 220c2e0. Weak, because the tests were not read.
 - **Gaps:**
@@ -45,21 +45,21 @@
 - **Status:** Done
 - **Verdict:** Covered. The constants part is weak.
 - **Evidence:**
-  1. **Pagination arithmetic with `int`, `double` and `bool`.** [PaginatedList.cs:11-20](src/backend/ToDoList.Application/Common/Models/PaginatedList.cs#L11). Commit 2003af9.
+  1. **Pagination arithmetic with `int`, `double` and `bool`.** [PaginatedList.cs:11-20](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Application/Common/Models/PaginatedList.cs#L11). Commit 2003af9.
      - Snippet: `public bool HasNextPage => PageNumber < TotalPages;` and `TotalPages = (int)Math.Ceiling(count / (double)pageSize);`
      - The explicit cast to `double` stops the division truncating, so the result is correct and predictable. *Spot-check: blame confirmed by orchestrator.*
-  2. **Safe parsing of a config string to `int`, then `DateTime` arithmetic.** [LoginCommandHandler.cs:41-48](src/backend/ToDoList.Application/Features/Auth/Handlers/LoginCommandHandler.cs#L41). Commit 4c65e6b.
+  2. **Safe parsing of a config string to `int`, then `DateTime` arithmetic.** [LoginCommandHandler.cs:41-48](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Application/Features/Auth/Handlers/LoginCommandHandler.cs#L41). Commit 4c65e6b.
      - Snippet: `if (!int.TryParse(_configuration["Jwt:ExpirationInDays"], out int expirationDays)) throw new InvalidOperationException(...)` and `ExpiresAt = DateTime.UtcNow.AddDays(expirationDays)`.
-  3. **Domain entity with deliberately chosen types.** [ToDoItem.cs:7-13](src/backend/ToDoList.Domain/Entities/ToDoItem.cs#L7). Commits 099c835, 2003af9, daf7ca7, 4c65e6b and 8bad369.
+  3. **Domain entity with deliberately chosen types.** [ToDoItem.cs:7-13](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Domain/Entities/ToDoItem.cs#L7). Commits 099c835, 2003af9, daf7ca7, 4c65e6b and 8bad369.
      - Snippet: `Guid Id`, `string Title = string.Empty`, `string? Description`, `DateTime? DueDate`, `ToDoItemStatus Status`.
-     - Related: [ToDoItemStatus.cs](src/backend/ToDoList.Domain/Shared/Enums/ToDoItemStatus.cs) defines `enum ToDoItemStatus : byte { ToDo = 0, InProgress = 1, Done = 2 }`.
-  4. **Computed `bool` state.** [RefreshToken.cs:9-14](src/backend/ToDoList.Domain/Entities/RefreshToken.cs#L9).
+     - Related: [ToDoItemStatus.cs](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Domain/Shared/Enums/ToDoItemStatus.cs) defines `enum ToDoItemStatus : byte { ToDo = 0, InProgress = 1, Done = 2 }`.
+  4. **Computed `bool` state.** [RefreshToken.cs:9-14](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Domain/Entities/RefreshToken.cs#L9).
      - Snippet: `public bool IsActive => !IsRevoked && !IsExpired;`
      - Blame was not run (likely 4c65e6b, single-author repo).
-  5. **Operations on stored values.** [UpdateToDoItemCommandHandler.cs:30-37](src/backend/ToDoList.Application/Features/Todos/Handlers/UpdateToDoItemCommandHandler.cs#L30). Commits 2003af9, daf7ca7 and 7b45168.
+  5. **Operations on stored values.** [UpdateToDoItemCommandHandler.cs:30-37](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Application/Features/Todos/Handlers/UpdateToDoItemCommandHandler.cs#L30). Commits 2003af9, daf7ca7 and 7b45168.
      - Snippet: `entity.Status = request.Status; entity.UpdatedAt = DateTime.UtcNow;`
 - **Gaps:**
-  - Constants are weak. The only ones are `private const string RefreshTokenCookieName` in [AuthController.cs:13](src/backend/ToDoList.Api/Controllers/AuthController.cs#L13) and `DatabaseOptions.SectionName`.
+  - Constants are weak. The only ones are `private const string RefreshTokenCookieName` in [AuthController.cs:13](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Api/Controllers/AuthController.cs#L13) and `DatabaseOptions.SectionName`.
   - There is no standalone numeric business logic and no `decimal` data.
   - The frontend TypeScript was not examined.
 - **Excluded:** None. The repo has a single author.
@@ -76,15 +76,15 @@
 - **Status:** Done
 - **Verdict:** Partially covered. The operators outcome is covered. The comments outcome is weak.
 - **Evidence:**
-  1. **Language operators in the filter and sort handler.** [GetToDoItemsQueryHandler.cs:23-39](src/backend/ToDoList.Application/Features/Todos/Handlers/GetToDoItemsQueryHandler.cs#L23). Commit 220c2e0, with lines 20-21 from daf7ca7.
+  1. **Language operators in the filter and sort handler.** [GetToDoItemsQueryHandler.cs:23-39](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Application/Features/Todos/Handlers/GetToDoItemsQueryHandler.cs#L23). Commit 220c2e0, with lines 20-21 from daf7ca7.
      - It uses a property and relational pattern (`is { Count: > 0 }`), a tuple `switch` expression with a discard (`(_, SortDirection.Asc) => ...`, `_ => query.OrderByDescending(t => t.UpdatedAt)`), `HasValue` null-safe checks and lambda predicates.
      - *Spot-check: blame on lines 23–39 confirmed by orchestrator.*
   2. **Explanatory trailing comments in tests.** Commit 6938151.
-     - [GetToDoGroupsQueryHandlerTests.cs:106](tests/Application.UnitTests/Groups/Queries/GetToDoGroupsQueryHandlerTests.cs#L106): `groups.AddRange(BuildGroups(5)); // groups belonging to other users`. *Spot-check: blame confirmed.*
-     - Similar comments at [GetToDoGroupsQueryHandlerTests.cs:123](tests/Application.UnitTests/Groups/Queries/GetToDoGroupsQueryHandlerTests.cs#L123) and in `Tags/Queries/GetTagsQueryHandlerTests.cs` (lines 106 and 146).
+     - [GetToDoGroupsQueryHandlerTests.cs:106](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/tests/Application.UnitTests/Groups/Queries/GetToDoGroupsQueryHandlerTests.cs#L106): `groups.AddRange(BuildGroups(5)); // groups belonging to other users`. *Spot-check: blame confirmed.*
+     - Similar comments at [GetToDoGroupsQueryHandlerTests.cs:123](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/tests/Application.UnitTests/Groups/Queries/GetToDoGroupsQueryHandlerTests.cs#L123) and in `Tags/Queries/GetTagsQueryHandlerTests.cs` (lines 106 and 146).
      - `Todos/Queries/GetToDoItemsQueryHandlerTests.cs` (lines 105 and 151) has the same kind of comment. Blame was not run there, but 220c2e0 is the likely source.
   3. **Frontend template section comments.** Commit 8bad369. Weak, because they are layout labels only.
-     - [login.component.html:2](src/frontend/src/app/auth/login/login.component.html#L2): `<!-- Left decorative panel -->`, and line 16: `<!-- Right form panel -->`.
+     - [login.component.html:2](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/app/auth/login/login.component.html#L2): `<!-- Left decorative panel -->`, and line 16: `<!-- Right form panel -->`.
      - `register.component.html` has the same comments.
 - **Gaps:**
   - Production C# and TS have no comments, excluding migrations. The non-obvious switch and pattern logic, the validators and the JWT/auth code are uncommented.
@@ -105,19 +105,19 @@
 - **Status:** Done
 - **Verdict:** Covered. The evidence is frontend only.
 - **Evidence:**
-  1. **Status-order lookup map defined once and reused in sorting.** [todos.component.ts:66](src/frontend/src/app/todos/todos.component.ts#L66) and [todos.component.ts:80](src/frontend/src/app/todos/todos.component.ts#L80). Commit 8bad369.
+  1. **Status-order lookup map defined once and reused in sorting.** [todos.component.ts:66](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/app/todos/todos.component.ts#L66) and [todos.component.ts:80](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/app/todos/todos.component.ts#L80). Commit 8bad369.
      - Snippet: `readonly statusOrder: Record<string, number> = { 'ToDo': 0, 'InProgress': 1, 'Done': 2 };` then `cmp = this.statusOrder[a.status] - this.statusOrder[b.status];`
      - Related in the same file and commit:
-       - [line 52](src/frontend/src/app/todos/todos.component.ts#L52): the `statuses` array, reused for the filter UI.
-       - [line 25](src/frontend/src/app/todos/todos.component.ts#L25): `todos = signal<ToDoItem[]>([])`, reused by `sortedTodos`, `pagedTodos` and `totalPages`.
-       - [line 115](src/frontend/src/app/todos/todos.component.ts#L115): `new Set(this.tags().map(t => t.id))`.
+       - [line 52](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/app/todos/todos.component.ts#L52): the `statuses` array, reused for the filter UI.
+       - [line 25](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/app/todos/todos.component.ts#L25): `todos = signal<ToDoItem[]>([])`, reused by `sortedTodos`, `pagedTodos` and `totalPages`.
+       - [line 115](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/app/todos/todos.component.ts#L115): `new Set(this.tags().map(t => t.id))`.
      - *Spot-check: blame on lines 66 and 80 confirmed by orchestrator.*
-  2. **Shared constant reused across the form logic.** [constants.ts:1](src/frontend/src/app/shared/constants.ts#L1) defines `export const TAG_COLOR_OPTIONS = [...]`. Commit 699b806.
-     - It is reused in [tag-form.component.ts:16](src/frontend/src/app/shared/components/tag-form/tag-form.component.ts#L16), [:19](src/frontend/src/app/shared/components/tag-form/tag-form.component.ts#L19) and [:39](src/frontend/src/app/shared/components/tag-form/tag-form.component.ts#L39) for the options, the default value and the reset.
+  2. **Shared constant reused across the form logic.** [constants.ts:1](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/app/shared/constants.ts#L1) defines `export const TAG_COLOR_OPTIONS = [...]`. Commit 699b806.
+     - It is reused in [tag-form.component.ts:16](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/app/shared/components/tag-form/tag-form.component.ts#L16), [:19](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/app/shared/components/tag-form/tag-form.component.ts#L19) and [:39](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/app/shared/components/tag-form/tag-form.component.ts#L39) for the options, the default value and the reset.
      - *Spot-check: blame on line 1 confirmed.*
-  3. **Shared state service reused across components.** [view-state.service.ts:4](src/frontend/src/app/core/services/view-state.service.ts#L4): `selectedGroupId = signal<string | null>(null); showAddTask = signal(false);`. Blame shows 8bad369 and daf7ca7; the first commit is not pinned.
-     - It is read in `sidebar.component.html`, [topbar.component.ts:17](src/frontend/src/app/core/topbar/topbar.component.ts#L17), [todo-form.component.ts:60](src/frontend/src/app/todos/todo-form/todo-form.component.ts#L60) and [todos.component.ts:123](src/frontend/src/app/todos/todos.component.ts#L123).
-  4. **The `pageNumbers` computed value** reuses `totalPages()` and `currentPage()`. [todos.component.ts:97](src/frontend/src/app/todos/todos.component.ts#L97), commit 8bad369. Weak.
+  3. **Shared state service reused across components.** [view-state.service.ts:4](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/app/core/services/view-state.service.ts#L4): `selectedGroupId = signal<string | null>(null); showAddTask = signal(false);`. Blame shows 8bad369 and daf7ca7; the first commit is not pinned.
+     - It is read in `sidebar.component.html`, [topbar.component.ts:17](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/app/core/topbar/topbar.component.ts#L17), [todo-form.component.ts:60](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/app/todos/todo-form/todo-form.component.ts#L60) and [todos.component.ts:123](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/app/todos/todos.component.ts#L123).
+  4. **The `pageNumbers` computed value** reuses `totalPages()` and `currentPage()`. [todos.component.ts:97](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/app/todos/todos.component.ts#L97), commit 8bad369. Weak.
 - **Gaps:**
   - The backend was not inspected for this topic.
   - No commit is an explicit "avoid duplication" refactor.
@@ -138,25 +138,25 @@
 - **Status:** Done
 - **Verdict:** Partially covered. Conditionals and branching are covered. The refactor that removes redundant branches is weak. 148 of 149 tests pass, with 1 stale failure.
 - **Evidence:**
-  1. **Conditional filters and tuple `switch` sorting.** [GetToDoItemsQueryHandler.cs:20-39](src/backend/ToDoList.Application/Features/Todos/Handlers/GetToDoItemsQueryHandler.cs#L20). Commits 220c2e0 and daf7ca7.
+  1. **Conditional filters and tuple `switch` sorting.** [GetToDoItemsQueryHandler.cs:20-39](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Application/Features/Todos/Handlers/GetToDoItemsQueryHandler.cs#L20). Commits 220c2e0 and daf7ca7.
      - Snippet: `if (request.Status.HasValue) ...`, `if (request.TagIds is { Count: > 0 }) ...`, and `(request.SortBy, request.SortDirection) switch { ..., (_, SortDirection.Asc) => ..., _ => query.OrderByDescending(t => t.UpdatedAt) }`.
      - This replaced the earlier hard-coded `OrderByDescending(UpdatedAt)`, so it counts as maintaining and updating control flow.
      - *Spot-check: blame on lines 18–39 confirmed by orchestrator.*
-  2. **Unit tests for the alternative paths.** [GetToDoItemsQueryHandlerTests.cs:99-214](tests/Application.UnitTests/Todos/Queries/GetToDoItemsQueryHandlerTests.cs#L99). Commit 220c2e0.
+  2. **Unit tests for the alternative paths.** [GetToDoItemsQueryHandlerTests.cs:99-214](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/tests/Application.UnitTests/Todos/Queries/GetToDoItemsQueryHandlerTests.cs#L99). Commit 220c2e0.
      - Tests: `FilterByToDoGroupId`, `FilterByStatus`, `FilterByTagIds`, `SortByTitleAscending`, `ReturnEmptyList_WhenNoItemsMatchFilter` and `ReturnEmptyList_WhenPageNumberIsBeyondTotalPages`.
      - *Spot-check: blame on lines 120 and 170 confirmed.*
      - Commit 6938151 adds about 1,964 lines of auth, groups and tags handler and validator tests, covering the success, failure, NotFound and validation branches.
-     - Worker's `dotnet test` run: **148 passed, 1 failed**. The failing test is `UpdateToDoItemCommandValidatorTests.Should_HaveError_WhenToDoGroupIdIsEmpty` ([UpdateToDoItemCommandValidatorTests.cs:81](tests/Application.UnitTests/Todos/Validators/UpdateToDoItemCommandValidatorTests.cs#L81)). It is stale because 8bad369 made `ToDoGroupId` nullable and dropped the rule.
+     - Worker's `dotnet test` run: **148 passed, 1 failed**. The failing test is `UpdateToDoItemCommandValidatorTests.Should_HaveError_WhenToDoGroupIdIsEmpty` ([UpdateToDoItemCommandValidatorTests.cs:81](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/tests/Application.UnitTests/Todos/Validators/UpdateToDoItemCommandValidatorTests.cs#L81)). It is stale because 8bad369 made `ToDoGroupId` nullable and dropped the rule.
   3. **Auth guard clauses.** `Features/Auth/Handlers/*`, commit 4c65e6b. Line numbers were not pinned.
      - Snippet: `if (user is null || string.IsNullOrEmpty(user.PasswordHash) || !BCrypt.Net.BCrypt.Verify(...))`, then `if (refreshToken.IsRevoked) ... if (refreshToken.IsExpired)`.
      - Tests are in 6938151.
   4. **Frontend branching and a loop.**
-     - [todos.component.ts:68-86](src/frontend/src/app/todos/todos.component.ts#L68): the if/else-if sort comparator.
-     - [todos.component.ts:97-107](src/frontend/src/app/todos/todos.component.ts#L97): the pagination `for` loop with ellipsis conditions.
-     - [todos.component.ts:203-211](src/frontend/src/app/todos/todos.component.ts#L203): the sort toggle.
+     - [todos.component.ts:68-86](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/app/todos/todos.component.ts#L68): the if/else-if sort comparator.
+     - [todos.component.ts:97-107](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/app/todos/todos.component.ts#L97): the pagination `for` loop with ellipsis conditions.
+     - [todos.component.ts:203-211](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/app/todos/todos.component.ts#L203): the sort toggle.
      - All are from commit 8bad369. The frontend tests were not run.
   5. **Control-flow bug fixes.**
-     - 9e78d47 changes the condition in [auth.interceptor.ts](src/frontend/src/app/auth/auth.interceptor.ts) to `... && !req.url.includes('/api/auth/logout')`, so a 401 on logout no longer triggers a refresh.
+     - 9e78d47 changes the condition in [auth.interceptor.ts](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/app/auth/auth.interceptor.ts) to `... && !req.url.includes('/api/auth/logout')`, so a 401 on logout no longer triggers a refresh.
      - 3b9d81c adds `@if (selectedTag(); as tag) {...} @else {...}` in `todos.component.html`.
      - These are small changes.
 - **Gaps:**
@@ -182,20 +182,20 @@
 - **Status:** Done
 - **Verdict:** Partially covered. There is structured global handling and one custom exception, but no exception tests and no `try/catch`.
 - **Evidence:**
-  1. **Global exception handler.** [GlobalExceptionHandler.cs:9](src/backend/ToDoList.Api/Middleware/GlobalExceptionHandler.cs#L9). Commit 2003af9.
-     - It is registered via `AddExceptionHandler<GlobalExceptionHandler>()` at [Program.cs:32](src/backend/ToDoList.Api/Program.cs#L32), with `app.UseExceptionHandler()` later in the file.
+  1. **Global exception handler.** [GlobalExceptionHandler.cs:9](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Api/Middleware/GlobalExceptionHandler.cs#L9). Commit 2003af9.
+     - It is registered via `AddExceptionHandler<GlobalExceptionHandler>()` at [Program.cs:32](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Api/Program.cs#L32), with `app.UseExceptionHandler()` later in the file.
      - Snippet: `if (exception is ValidationException validationException) { logger.LogWarning(...); ... Status400BadRequest ... }` and otherwise `logger.LogError(exception, ...)` with a generic 500 ProblemDetails response.
      - Failures are detected, logged and turned into predictable responses. *Spot-check: blame confirmed by orchestrator.*
-  2. **Custom `ValidationException`.** [ValidationException.cs:5](src/backend/ToDoList.Application/Exceptions/ValidationException.cs#L5). Commit 2003af9.
+  2. **Custom `ValidationException`.** [ValidationException.cs:5](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Application/Exceptions/ValidationException.cs#L5). Commit 2003af9.
      - It has an `IDictionary<string,string[]> Errors` property.
-     - It is thrown from the MediatR pipeline at [ValidationBehaviour.cs:38](src/backend/ToDoList.Application/Common/Behaviours/ValidationBehaviour.cs#L38): `throw new ValidationException(groupedErrors);`.
+     - It is thrown from the MediatR pipeline at [ValidationBehaviour.cs:38](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Application/Common/Behaviours/ValidationBehaviour.cs#L38): `throw new ValidationException(groupedErrors);`.
      - *Orchestrator correction: the worker cited line 100, but the file has 44 lines, and blame puts the throw at line 38 (2003af9).*
-  3. **Domain errors through the `Result`/`Error` pattern.** [Error.cs:6](src/backend/ToDoList.Domain/Shared/Error.cs#L6): `record Error(string Code, string Message, ErrorType Type)`. Blame was not run (single-author repo).
-  4. **Failure-scenario tests on the Result pattern.** [LoginCommandHandlerTests.cs:76](tests/Application.UnitTests/Auth/Commands/LoginCommandHandlerTests.cs#L76). Commit 6938151.
+  3. **Domain errors through the `Result`/`Error` pattern.** [Error.cs:6](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Domain/Shared/Error.cs#L6): `record Error(string Code, string Message, ErrorType Type)`. Blame was not run (single-author repo).
+  4. **Failure-scenario tests on the Result pattern.** [LoginCommandHandlerTests.cs:76](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/tests/Application.UnitTests/Auth/Commands/LoginCommandHandlerTests.cs#L76). Commit 6938151.
      - Snippet: `result.Error!.Type.Should().Be(ErrorType.Unauthorized); _contextMock.Verify(x => x.SaveChangesAsync(...), Times.Never);`
      - There are also RefreshToken and Register (`ReturnConflictFailure_WhenEmailAlreadyTaken`) tests.
-  5. **Fail-fast configuration guards.** [LoginCommandHandler.cs:41-42](src/backend/ToDoList.Application/Features/Auth/Handlers/LoginCommandHandler.cs#L41) throws `InvalidOperationException("Jwt:ExpirationInDays is missing or invalid.")`. Commit 4c65e6b. Weak.
-     - Similar guards: `?? throw` in [Program.cs:64](src/backend/ToDoList.Api/Program.cs#L64), and `UnauthorizedAccessException` in [BaseController.cs:31](src/backend/ToDoList.Api/Controllers/BaseController.cs#L31).
+  5. **Fail-fast configuration guards.** [LoginCommandHandler.cs:41-42](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Application/Features/Auth/Handlers/LoginCommandHandler.cs#L41) throws `InvalidOperationException("Jwt:ExpirationInDays is missing or invalid.")`. Commit 4c65e6b. Weak.
+     - Similar guards: `?? throw` in [Program.cs:64](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Api/Program.cs#L64), and `UnauthorizedAccessException` in [BaseController.cs:31](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Api/Controllers/BaseController.cs#L31).
 - **Gaps:**
   - There are no tests for `ValidationException`, `ValidationBehaviour` or `GlobalExceptionHandler`.
   - There is only one custom exception, and it is not domain-specific. NotFound and Conflict errors use `Result`.
@@ -220,22 +220,22 @@
 - **Verdict:** Covered.
 - **Evidence:**
   1. **Todo form drawer: submit, tag-toggle and backdrop-click handlers, with tests.** Commit 8bad369.
-     - Wiring: [todo-form.component.html:13](src/frontend/src/app/todos/todo-form/todo-form.component.html#L13) has `(ngSubmit)="onSubmit()"`, and line 110 has `(click)="toggleTag(tag.id)"`.
-     - Handlers: [todo-form.component.ts:68-108](src/frontend/src/app/todos/todo-form/todo-form.component.ts#L68).
+     - Wiring: [todo-form.component.html:13](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/app/todos/todo-form/todo-form.component.html#L13) has `(ngSubmit)="onSubmit()"`, and line 110 has `(click)="toggleTag(tag.id)"`.
+     - Handlers: [todo-form.component.ts:68-108](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/app/todos/todo-form/todo-form.component.ts#L68).
      - Snippet: `onSubmit() { if (!this.title().trim()) return; ... this.isLoading.set(true); ... this.saved.emit(); }` and `onBackdropClick(event) { if ((event.target as HTMLElement).classList.contains('drawer-backdrop')) this.cancelled.emit(); }`. The tag-remove span also uses `$event.stopPropagation()`, which prevents side effects.
-     - Tests: [todo-form.component.spec.ts:127-232](src/frontend/src/app/todos/todo-form/todo-form.component.spec.ts#L127). They cover `toggleTag` add and remove, create and edit submit, an empty title skipping the API call, and the backdrop click.
+     - Tests: [todo-form.component.spec.ts:127-232](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/app/todos/todo-form/todo-form.component.spec.ts#L127). They cover `toggleTag` add and remove, create and edit submit, an empty title skipping the API call, and the backdrop click.
      - *Spot-check: blame on html:13 and the ts handlers (lines 68, 77 and 104) confirmed 8bad369; the spec file was added in 8bad369.*
   2. **Filter, sort and status click handlers.** Commits 8bad369 and 3b9d81c.
-     - Wiring: [todos.component.html:8](src/frontend/src/app/todos/todos.component.html#L8) has `(click)="filterStatus.set(s.value); currentPage.set(1)"`; there are also `selectTag` and `selectSort` bindings.
-     - Handlers: [todos.component.ts:198-216](src/frontend/src/app/todos/todos.component.ts#L198).
+     - Wiring: [todos.component.html:8](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/app/todos/todos.component.html#L8) has `(click)="filterStatus.set(s.value); currentPage.set(1)"`; there are also `selectTag` and `selectSort` bindings.
+     - Handlers: [todos.component.ts:198-216](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/app/todos/todos.component.ts#L198).
      - Snippet: `selectSort(field) { if (this.sortField() === field) this.sortAsc.update(v => !v); else {...} this.showSortDropdown.set(false); }`
-     - Tests: [todos.component.spec.ts:144-156](src/frontend/src/app/todos/todos.component.spec.ts#L144). They cover `selectTag`, `onStatusChanged`, `onEdit` and `onDelete*`.
-  3. **Sidebar input and click handlers.** [sidebar.component.ts:78-134](src/frontend/src/app/core/sidebar/sidebar.component.ts#L78). Commits 699b806, 8bad369 and 9e78d47 (the logout fix).
+     - Tests: [todos.component.spec.ts:144-156](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/app/todos/todos.component.spec.ts#L144). They cover `selectTag`, `onStatusChanged`, `onEdit` and `onDelete*`.
+  3. **Sidebar input and click handlers.** [sidebar.component.ts:78-134](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/app/core/sidebar/sidebar.component.ts#L78). Commits 699b806, 8bad369 and 9e78d47 (the logout fix).
      - Bindings: `(ngModelChange)="editingGroupName.set($event)"`, `saveGroup` (with an empty-name guard) and `confirmDeleteGroup` (with a confirm step).
      - There is no spec for the sidebar.
-  4. **Login form submit and password toggle.** [login.component.ts:27-29](src/frontend/src/app/auth/login/login.component.ts#L27). Commit 8bad369.
-     - Tests: [login.component.spec.ts:62-123](src/frontend/src/app/auth/login/login.component.spec.ts#L62). They cover an invalid form not calling login, `isLoading`, the 401 error message, and the `showPassword` toggle.
-  5. **Todo item status dropdown and output events.** Tests in [todo-item.component.spec.ts:116-143](src/frontend/src/app/todos/todo-item/todo-item.component.spec.ts#L116). Commits daf7ca7 and 8bad369.
+  4. **Login form submit and password toggle.** [login.component.ts:27-29](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/app/auth/login/login.component.ts#L27). Commit 8bad369.
+     - Tests: [login.component.spec.ts:62-123](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/app/auth/login/login.component.spec.ts#L62). They cover an invalid form not calling login, `isLoading`, the 401 error message, and the `showPassword` toggle.
+  5. **Todo item status dropdown and output events.** Tests in [todo-item.component.spec.ts:116-143](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/app/todos/todo-item/todo-item.component.spec.ts#L116). Commits daf7ca7 and 8bad369.
 - **Gaps:**
   - The tests call component methods directly and do not dispatch real DOM events, so the template-to-handler wiring is untested.
   - Sidebar, group-form, tag-form and confirm-modal have no specs.
@@ -256,22 +256,22 @@
 - **Status:** Done
 - **Verdict:** Partially covered. Encapsulated units exist, but no commit is an explicit dedup refactor.
 - **Evidence:**
-  1. **Extracted reusable utility with a test suite.** [utils.ts:1](src/frontend/src/app/shared/utils.ts#L1). Commit 699b806.
+  1. **Extracted reusable utility with a test suite.** [utils.ts:1](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/app/shared/utils.ts#L1). Commit 699b806.
      - Snippet: `export function decodeJwtPayload<T = Record<string, unknown>>(token: string): T | null { try { return JSON.parse(atob(token.split('.')[1])) as T; } catch { return null; } }`
-     - It is consumed at [auth.service.ts:21](src/frontend/src/app/auth/auth.service.ts#L21).
-     - Tests: [utils.spec.ts:7](src/frontend/src/app/shared/utils.spec.ts#L7) has 6 cases: valid, malformed, fewer than 3 parts, non-JSON, empty and nested. Added in 8bad369.
+     - It is consumed at [auth.service.ts:21](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/app/auth/auth.service.ts#L21).
+     - Tests: [utils.spec.ts:7](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/app/shared/utils.spec.ts#L7) has 6 cases: valid, malformed, fewer than 3 parts, non-JSON, empty and nested. Added in 8bad369.
      - *Spot-check: blame on utils.ts lines 1–3 confirmed by orchestrator; the spec was added in 8bad369.*
-  2. **Shared `ViewStateService` as a single source of truth.** [view-state.service.ts:4](src/frontend/src/app/core/services/view-state.service.ts#L4). Commit 8bad369.
+  2. **Shared `ViewStateService` as a single source of truth.** [view-state.service.ts:4](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/app/core/services/view-state.service.ts#L4). Commit 8bad369.
      - Snippet: `selectedGroupId = signal<string | null>(null); showAddTask = signal(false);`
-     - It is consumed by [sidebar.component.ts:109](src/frontend/src/app/core/sidebar/sidebar.component.ts#L109), [topbar.component.ts:17](src/frontend/src/app/core/topbar/topbar.component.ts#L17), [todos.component.ts:123](src/frontend/src/app/todos/todos.component.ts#L123) and [todo-form.component.ts:60](src/frontend/src/app/todos/todo-form/todo-form.component.ts#L60).
-  3. **Reusable form components with a two-way `visible` interface.** [group-form.component.ts:12](src/frontend/src/app/shared/components/group-form/group-form.component.ts#L12) and [tag-form.component.ts:13](src/frontend/src/app/shared/components/tag-form/tag-form.component.ts#L13). Commit 699b806.
+     - It is consumed by [sidebar.component.ts:109](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/app/core/sidebar/sidebar.component.ts#L109), [topbar.component.ts:17](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/app/core/topbar/topbar.component.ts#L17), [todos.component.ts:123](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/app/todos/todos.component.ts#L123) and [todo-form.component.ts:60](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/app/todos/todo-form/todo-form.component.ts#L60).
+  3. **Reusable form components with a two-way `visible` interface.** [group-form.component.ts:12](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/app/shared/components/group-form/group-form.component.ts#L12) and [tag-form.component.ts:13](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/app/shared/components/tag-form/tag-form.component.ts#L13). Commit 699b806.
      - Snippet: `visible = model<boolean>(false);`
      - Each form is used in both the sidebar and the todo-form.
      - `app-confirm-modal` is reused in the sidebar and in todos (8bad369).
-  4. **Typed model refactor.** [todo.model.ts:20-31](src/frontend/src/app/todos/todo.model.ts#L20). Commit 8bad369.
+  4. **Typed model refactor.** [todo.model.ts:20-31](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/app/todos/todo.model.ts#L20). Commit 8bad369.
      - The `Omit<...>` type became a `CreateToDoItem` interface plus `UpdateToDoItem extends CreateToDoItem`.
-     - A shared constant `TAG_COLOR_OPTIONS` is in [constants.ts:1](src/frontend/src/app/shared/constants.ts#L1) (699b806).
-  5. **State-encapsulating services.** [group.service.ts:41-42](src/frontend/src/app/shared/services/group.service.ts#L41) and [tag.service.ts:95-96](src/frontend/src/app/shared/services/tag.service.ts#L95). Commit 699b806. Weak to moderate.
+     - A shared constant `TAG_COLOR_OPTIONS` is in [constants.ts:1](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/app/shared/constants.ts#L1) (699b806).
+  5. **State-encapsulating services.** [group.service.ts:41-42](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/app/shared/services/group.service.ts#L41) and [tag.service.ts:95-96](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/app/shared/services/tag.service.ts#L95). Commit 699b806. Weak to moderate.
      - Snippet: `private _groups = signal<ToDoGroup[]>([]); groups = this._groups.asReadonly();`
      - Specs were added in 8bad369.
 - **Gaps:**
@@ -298,25 +298,25 @@
 - **Status:** Done
 - **Verdict:** Partially covered. Iterator-based traversal is used throughout, but there is no loop-to-iterator refactor and the iteration tests are weak.
 - **Evidence:**
-  1. **LINQ pipeline: flatten, group and project.** [ValidationBehaviour.cs:22-36](src/backend/ToDoList.Application/Common/Behaviours/ValidationBehaviour.cs#L22). Commit 2003af9.
+  1. **LINQ pipeline: flatten, group and project.** [ValidationBehaviour.cs:22-36](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Application/Common/Behaviours/ValidationBehaviour.cs#L22). Commit 2003af9.
      - Snippet: `validators.Select(v => v.ValidateAsync(...))`, `.Where(r => r.Errors.Count != 0).SelectMany(r => r.Errors)`, `.GroupBy(f => f.PropertyName).ToDictionary(g => g.Key, g => g.Select(x => x.ErrorMessage).ToArray())`.
      - *Spot-check: blame on lines 22–36 confirmed by orchestrator.*
-  2. **Filtering, sorting and nested projection with LINQ.** [GetToDoItemsQueryHandler.cs:21-51](src/backend/ToDoList.Application/Features/Todos/Handlers/GetToDoItemsQueryHandler.cs#L21). Commits 2003af9, 220c2e0 and 7b45168.
+  2. **Filtering, sorting and nested projection with LINQ.** [GetToDoItemsQueryHandler.cs:21-51](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Application/Features/Todos/Handlers/GetToDoItemsQueryHandler.cs#L21). Commits 2003af9, 220c2e0 and 7b45168.
      - Snippet: `t.Tags.Any(tag => request.TagIds.Contains(tag.Id))` and `Tags = t.Tags.Select(tag => new TagDto{...}).ToList()`.
-     - The same pattern appears in [GetTagsQueryHandler.cs:19-21](src/backend/ToDoList.Application/Features/Tags/Handlers/GetTagsQueryHandler.cs#L19) and [GetToDoGroupsQueryHandler.cs:19-21](src/backend/ToDoList.Application/Features/Groups/Handlers/GetToDoGroupsQueryHandler.cs#L19).
+     - The same pattern appears in [GetTagsQueryHandler.cs:19-21](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Application/Features/Tags/Handlers/GetTagsQueryHandler.cs#L19) and [GetToDoGroupsQueryHandler.cs:19-21](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Application/Features/Groups/Handlers/GetToDoGroupsQueryHandler.cs#L19).
   3. **Frontend array iterators over arrays and a `Set`.** Commit 8bad369.
-     - [todos.component.ts:111-116](src/frontend/src/app/todos/todos.component.ts#L111): `new Set(this.tags().map(t => t.id))` and `todo.tags?.filter(tag => currentTagIds.has(tag.id))`.
-     - [:164](src/frontend/src/app/todos/todos.component.ts#L164) uses `list.map(...)`, and [:181](src/frontend/src/app/todos/todos.component.ts#L181) uses `list.filter(...)`.
-     - [:100](src/frontend/src/app/todos/todos.component.ts#L100): `Array.from({ length: total }, (_, i) => i + 1)`.
+     - [todos.component.ts:111-116](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/app/todos/todos.component.ts#L111): `new Set(this.tags().map(t => t.id))` and `todo.tags?.filter(tag => currentTagIds.has(tag.id))`.
+     - [:164](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/app/todos/todos.component.ts#L164) uses `list.map(...)`, and [:181](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/app/todos/todos.component.ts#L181) uses `list.filter(...)`.
+     - [:100](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/app/todos/todos.component.ts#L100): `Array.from({ length: total }, (_, i) => i + 1)`.
   4. **Angular `@for` template iteration.** Commits 699b806 and 8bad369.
-     - [todos.component.html:97](src/frontend/src/app/todos/todos.component.html#L97): `@for (todo of pagedTodos(); track todo.id)`.
-     - [sidebar.component.html:40](src/frontend/src/app/core/sidebar/sidebar.component.html#L40) and [:94](src/frontend/src/app/core/sidebar/sidebar.component.html#L94).
-     - [todo-form.component.html:105](src/frontend/src/app/todos/todo-form/todo-form.component.html#L105).
+     - [todos.component.html:97](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/app/todos/todos.component.html#L97): `@for (todo of pagedTodos(); track todo.id)`.
+     - [sidebar.component.html:40](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/app/core/sidebar/sidebar.component.html#L40) and [:94](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/app/core/sidebar/sidebar.component.html#L94).
+     - [todo-form.component.html:105](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/app/todos/todo-form/todo-form.component.html#L105).
   5. **Tests on iteration output.** Commits 8bad369, 220c2e0 and 6938151. Weak.
-     - [todos.component.spec.ts:82-109](src/frontend/src/app/todos/todos.component.spec.ts#L82): `sortedTodos().map(t => t.id)` ordering.
-     - [GetTagsQueryHandlerTests.cs:139](tests/Application.UnitTests/Tags/Queries/GetTagsQueryHandlerTests.cs#L139): `.Select(t => t.Name).Should().BeInAscendingOrder()`.
+     - [todos.component.spec.ts:82-109](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/app/todos/todos.component.spec.ts#L82): `sortedTodos().map(t => t.id)` ordering.
+     - [GetTagsQueryHandlerTests.cs:139](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/tests/Application.UnitTests/Tags/Queries/GetTagsQueryHandlerTests.cs#L139): `.Select(t => t.Name).Should().BeInAscendingOrder()`.
 - **Gaps:**
-  - No commit refactors a manual loop into iterators. A `for` loop still remains at [todos.component.ts:103](src/frontend/src/app/todos/todos.component.ts#L103).
+  - No commit refactors a manual loop into iterators. A `for` loop still remains at [todos.component.ts:103](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/app/todos/todos.component.ts#L103).
   - There is no `foreach` or `for...of` in production code. Collection types beyond arrays and IQueryable are lightly shown: there is only one `Set`.
   - The tests check output order, not iteration itself. `ValidationBehaviour` has no test.
 - **Excluded:** None. The repo has a single author.
@@ -334,17 +334,17 @@
 - **Status:** Done
 - **Verdict:** Partially covered (weak). There is one custom exception, wired into the pipeline and the global handler. No refactor or exception tests exist.
 - **Evidence:**
-  1. **Custom `ValidationException` in a dedicated `Application/Exceptions` module.** [ValidationException.cs:1-14](src/backend/ToDoList.Application/Exceptions/ValidationException.cs#L1-L14). Commit 2003af9.
+  1. **Custom `ValidationException` in a dedicated `Application/Exceptions` module.** [ValidationException.cs:1-14](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Application/Exceptions/ValidationException.cs#L1-L14). Commit 2003af9.
      - Snippet: `public class ValidationException : Exception { public IDictionary<string,string[]> Errors { get; } ... : base("One or more validation errors occurred.") }`
      - *Spot-check: blame confirmed 2003af9.*
-  2. **Thrown from the MediatR pipeline with grouped per-field errors.** [ValidationBehaviour.cs:38](src/backend/ToDoList.Application/Common/Behaviours/ValidationBehaviour.cs#L38). Commit 2003af9.
+  2. **Thrown from the MediatR pipeline with grouped per-field errors.** [ValidationBehaviour.cs:38](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Application/Common/Behaviours/ValidationBehaviour.cs#L38). Commit 2003af9.
      - Snippet: `throw new ValidationException(groupedErrors);`
      - *Spot-check: blame confirmed.*
-  3. **Centralised mapping with logging and ProblemDetails.** [GlobalExceptionHandler.cs:14-30](src/backend/ToDoList.Api/Middleware/GlobalExceptionHandler.cs#L14-L30). Commit 2003af9.
+  3. **Centralised mapping with logging and ProblemDetails.** [GlobalExceptionHandler.cs:14-30](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Api/Middleware/GlobalExceptionHandler.cs#L14-L30). Commit 2003af9.
      - `ValidationException` is logged with `LogWarning` and returns 400. Anything else is logged with `LogError` and returns 500.
-     - It is registered at [Program.cs:32](src/backend/ToDoList.Api/Program.cs#L32) and enabled at [Program.cs:111](src/backend/ToDoList.Api/Program.cs#L111).
-  4. **The `Result`/`Error` pattern**, an alternative to exceptions. [Error.cs:1-30](src/backend/ToDoList.Domain/Shared/Error.cs#L1-L30) (`Error.NotFound`, `Error.Conflict`). Commit 2003af9. Weak for this topic.
-     - [BaseController.cs:17-20](src/backend/ToDoList.Api/Controllers/BaseController.cs#L17-L20) maps `ErrorType` to HTTP status codes.
+     - It is registered at [Program.cs:32](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Api/Program.cs#L32) and enabled at [Program.cs:111](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Api/Program.cs#L111).
+  4. **The `Result`/`Error` pattern**, an alternative to exceptions. [Error.cs:1-30](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Domain/Shared/Error.cs#L1-L30) (`Error.NotFound`, `Error.Conflict`). Commit 2003af9. Weak for this topic.
+     - [BaseController.cs:17-20](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Api/Controllers/BaseController.cs#L17-L20) maps `ErrorType` to HTTP status codes.
 - **Gaps:**
   - There are no domain-specific exceptions such as NotFound or Conflict.
   - No commit replaced generic exceptions. The approach has been the same since 2003af9.
@@ -372,16 +372,16 @@
 - **Status:** Done
 - **Verdict:** Partially covered (weak). Swagger/OpenAPI generation is configured. There are no structured doc comments, no README content and no maintained doc outputs.
 - **Evidence:**
-  1. **Swagger/OpenAPI generation configured.** [Program.cs:80-98](src/backend/ToDoList.Api/Program.cs#L80). Commit 2003af9 added `AddSwaggerGen` and `SwaggerDoc`; 4c65e6b extended them.
+  1. **Swagger/OpenAPI generation configured.** [Program.cs:80-98](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Api/Program.cs#L80). Commit 2003af9 added `AddSwaggerGen` and `SwaggerDoc`; 4c65e6b extended them.
      - Snippet: `options.SwaggerDoc("v1", new OpenApiInfo { Title = "ToDoList API", Version = "v1", Description = "API documentation for ToDoList App" });`
      - The OpenAPI spec and UI are generated automatically from the controllers.
      - *Spot-check: blame on lines 80–98 confirmed by orchestrator.*
-  2. **Documented auth contract.** [Program.cs:88-97](src/backend/ToDoList.Api/Program.cs#L88). Commit 4c65e6b.
+  2. **Documented auth contract.** [Program.cs:88-97](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Api/Program.cs#L88). Commit 4c65e6b.
      - Snippet: `options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme { ... BearerFormat = "JWT", Description = "Enter your JWT token (without 'Bearer ' prefix)" });` and `options.OperationFilter<SecurityRequirementsOperationFilter>(true, "Bearer");`.
-  3. **Swagger UI exposed in Development.** [Program.cs:102-107](src/backend/ToDoList.Api/Program.cs#L102). Commit 2003af9.
+  3. **Swagger UI exposed in Development.** [Program.cs:102-107](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Api/Program.cs#L102). Commit 2003af9.
      - Snippet: `app.UseSwagger(); app.UseSwaggerUI();`
      - The `/` → `/swagger` redirect line blames to 403cf8b. Weak.
-  4. **Swashbuckle packages referenced.** [ToDoList.Api.csproj:22-24](src/backend/ToDoList.Api/ToDoList.Api.csproj#L22). Blame was not run (single-author repo).
+  4. **Swashbuckle packages referenced.** [ToDoList.Api.csproj:22-24](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Api/ToDoList.Api.csproj#L22). Blame was not run (single-author repo).
 - **Gaps:**
   - There is no `<GenerateDocumentationFile>` and no `IncludeXmlComments`.
   - There are no `///` comments, apart from tool-generated migration stubs.
@@ -409,16 +409,16 @@
 - **Verdict:** Partially covered. The library (EF Core) and a standard abstraction are integrated, but there is no refactor commit and no design note.
 - **Evidence:**
   1. **`IApplicationDbContext` abstraction over EF Core, plus DI wiring.** Commit 2003af9.
-     - [IApplicationDbContext.cs:6-10](src/backend/ToDoList.Application/Common/Interfaces/IApplicationDbContext.cs#L6): `DbSet<TEntity> Set<TEntity>() where TEntity : class; Task<int> SaveChangesAsync(...)`.
-     - [ApplicationDbContext.cs:7](src/backend/ToDoList.Infrastructure/Persistence/ApplicationDbContext.cs#L7) implements it. Line 19 calls `ApplyConfigurationsFromAssembly(...)`, which picks up the 5 `IEntityTypeConfiguration` classes.
-     - [DependencyInjection.cs:41](src/backend/ToDoList.Infrastructure/DependencyInjection.cs#L41) registers it with `services.AddScoped<IApplicationDbContext>(provider => ...)`.
+     - [IApplicationDbContext.cs:6-10](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Application/Common/Interfaces/IApplicationDbContext.cs#L6): `DbSet<TEntity> Set<TEntity>() where TEntity : class; Task<int> SaveChangesAsync(...)`.
+     - [ApplicationDbContext.cs:7](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Infrastructure/Persistence/ApplicationDbContext.cs#L7) implements it. Line 19 calls `ApplyConfigurationsFromAssembly(...)`, which picks up the 5 `IEntityTypeConfiguration` classes.
+     - [DependencyInjection.cs:41](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Infrastructure/DependencyInjection.cs#L41) registers it with `services.AddScoped<IApplicationDbContext>(provider => ...)`.
      - Every handler depends on the interface and uses `context.Set<T>()`.
      - *Spot-check: blame on the interface (lines 6–10) and on the DI line confirmed 2003af9. Orchestrator correction: the worker cited line 40, which is blank; the registration is at line 41.*
   2. **Options-pattern database configuration with a retry policy.** Commit 2003af9.
-     - [DatabaseOptions.cs:14](src/backend/ToDoList.Infrastructure/Options/DatabaseOptions.cs#L14): `ToConnectionString()` uses `SqlConnectionStringBuilder`.
-     - [DependencyInjection.cs:19-34](src/backend/ToDoList.Infrastructure/DependencyInjection.cs#L19): `AddDbContext`, which binds the section, fails fast on empty credentials, and calls `UseSqlServer(..., sqlOptions.EnableRetryOnFailure(...))`.
+     - [DatabaseOptions.cs:14](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Infrastructure/Options/DatabaseOptions.cs#L14): `ToConnectionString()` uses `SqlConnectionStringBuilder`.
+     - [DependencyInjection.cs:19-34](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Infrastructure/DependencyInjection.cs#L19): `AddDbContext`, which binds the section, fails fast on empty credentials, and calls `UseSqlServer(..., sqlOptions.EnableRetryOnFailure(...))`.
      - Connection setup and resilience live in one place.
-  3. **EF Core migrations evolving the schema.** Five migrations in [Persistence/Migrations](src/backend/ToDoList.Infrastructure/Persistence/Migrations/), added in commits 2003af9, daf7ca7, 4c65e6b and 8bad369:
+  3. **EF Core migrations evolving the schema.** Five migrations in [Persistence/Migrations](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Infrastructure/Persistence/Migrations/), added in commits 2003af9, daf7ca7, 4c65e6b and 8bad369:
      - `InitialCreate`
      - `AddToDoGroup`
      - `AddUsersRefreshTokensTags`
@@ -426,9 +426,9 @@
      - `CascadeDeleteToDoItemsOnGroupDelete`
 
      The migration code is tool-generated. What counts is the decision to evolve the schema through versioned migrations. *Orchestrator correction: the worker reported no Migrations folder, but `git ls-files` shows these 5.*
-  4. **Reusable pagination over `IQueryable`.** [PaginatedList.cs:24-37](src/backend/ToDoList.Application/Common/Models/PaginatedList.cs#L24). Commit 2003af9.
+  4. **Reusable pagination over `IQueryable`.** [PaginatedList.cs:24-37](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Application/Common/Models/PaginatedList.cs#L24). Commit 2003af9.
      - Snippet: `CountAsync` then `Skip((pageNumber-1)*pageSize).Take(pageSize).ToListAsync()`.
-  5. **Consistent read-query pattern.** [GetToDoItemsQueryHandler.cs:18](src/backend/ToDoList.Application/Features/Todos/Handlers/GetToDoItemsQueryHandler.cs#L18): `context.Set<ToDoItem>().AsNoTracking().Include(t => t.Tags)`. The Groups and Tags query handlers use the same pattern.
+  5. **Consistent read-query pattern.** [GetToDoItemsQueryHandler.cs:18](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Application/Features/Todos/Handlers/GetToDoItemsQueryHandler.cs#L18): `context.Set<ToDoItem>().AsNoTracking().Include(t => t.Tags)`. The Groups and Tags query handlers use the same pattern.
 - **Gaps:**
   - The only library is plain EF Core behind a thin interface. There is no repository, specification or unit-of-work layer. This is weak against "library-based abstractions".
   - **No design note.** The README is empty.
@@ -450,24 +450,24 @@
 - **Verdict:** Covered.
 - **Evidence:**
   1. **Validation pipeline.** FluentValidation validators are auto-registered and run through a MediatR behaviour, and failures return 400. Commit 2003af9.
-     - [DependencyInjection.cs:15-21](src/backend/ToDoList.Application/DependencyInjection.cs#L15): `services.AddValidatorsFromAssembly(assembly);` and `config.AddBehavior(typeof(IPipelineBehavior<,>), typeof(ValidationBehavior<,>));`.
-     - [ValidationBehaviour.cs:11-41](src/backend/ToDoList.Application/Common/Behaviours/ValidationBehaviour.cs#L11) runs all validators, groups the failures and throws `ValidationException`.
-     - [GlobalExceptionHandler.cs:14-29](src/backend/ToDoList.Api/Middleware/GlobalExceptionHandler.cs#L14) maps that to a 400 `ValidationProblemDetails`.
+     - [DependencyInjection.cs:15-21](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Application/DependencyInjection.cs#L15): `services.AddValidatorsFromAssembly(assembly);` and `config.AddBehavior(typeof(IPipelineBehavior<,>), typeof(ValidationBehavior<,>));`.
+     - [ValidationBehaviour.cs:11-41](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Application/Common/Behaviours/ValidationBehaviour.cs#L11) runs all validators, groups the failures and throws `ValidationException`.
+     - [GlobalExceptionHandler.cs:14-29](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Api/Middleware/GlobalExceptionHandler.cs#L14) maps that to a 400 `ValidationProblemDetails`.
      - This stops invalid data before it reaches the handlers.
      - *Spot-check: blame on DI lines 15–21 confirmed 2003af9. Orchestrator correction: the worker left the GlobalExceptionHandler path unresolved; it is `Api/Middleware`.*
   2. **16 per-feature validators enforcing constraints and business rules.**
-     - [RegisterCommandValidator.cs:10-20](src/backend/ToDoList.Application/Features/Auth/Validators/RegisterCommandValidator.cs#L10), commit 4c65e6b: `.MinimumLength(8)` and `.Matches(@"[A-Z]")`, `[a-z]` and `[0-9]` for the password policy. *Spot-check: blame on lines 17–20 confirmed.*
-     - [AddToDoItemCommandValidator.cs:10-26](src/backend/ToDoList.Application/Features/Todos/Validators/AddToDoItemCommandValidator.cs#L10), commits 2003af9 and 7b45168: `RuleFor(v => v.DueDate).GreaterThan(DateTime.UtcNow).When(v => v.DueDate.HasValue)`, `RuleFor(v => v.Status).IsInEnum()` and `RuleForEach(v => v.TagIds).NotEmpty()`.
-     - [UpdateToDoItemCommandValidator.cs:10-29](src/backend/ToDoList.Application/Features/Todos/Validators/UpdateToDoItemCommandValidator.cs#L10), with commits up to 8bad369.
-     - [AddTagCommandValidator.cs:10-19](src/backend/ToDoList.Application/Features/Tags/Validators/AddTagCommandValidator.cs#L10), commit 7b45168.
+     - [RegisterCommandValidator.cs:10-20](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Application/Features/Auth/Validators/RegisterCommandValidator.cs#L10), commit 4c65e6b: `.MinimumLength(8)` and `.Matches(@"[A-Z]")`, `[a-z]` and `[0-9]` for the password policy. *Spot-check: blame on lines 17–20 confirmed.*
+     - [AddToDoItemCommandValidator.cs:10-26](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Application/Features/Todos/Validators/AddToDoItemCommandValidator.cs#L10), commits 2003af9 and 7b45168: `RuleFor(v => v.DueDate).GreaterThan(DateTime.UtcNow).When(v => v.DueDate.HasValue)`, `RuleFor(v => v.Status).IsInEnum()` and `RuleForEach(v => v.TagIds).NotEmpty()`.
+     - [UpdateToDoItemCommandValidator.cs:10-29](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Application/Features/Todos/Validators/UpdateToDoItemCommandValidator.cs#L10), with commits up to 8bad369.
+     - [AddTagCommandValidator.cs:10-19](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Application/Features/Tags/Validators/AddTagCommandValidator.cs#L10), commit 7b45168.
   3. **15 validator test files, about 84 facts and theories.** Commit 6938151 and others.
-     - [RegisterCommandValidatorTests.cs:21-56](tests/Application.UnitTests/Auth/Validators/RegisterCommandValidatorTests.cs#L21): `[Theory][InlineData("")][InlineData(" ")][InlineData(null)]` and `ShouldHaveValidationErrorFor(x => x.Email).WithErrorMessage("Email is required.")`.
-     - [AddToDoItemCommandValidatorTests.cs:59-75](tests/Application.UnitTests/Todos/Validators/AddToDoItemCommandValidatorTests.cs#L59): `new string('A', 101)` as a max-length edge case.
+     - [RegisterCommandValidatorTests.cs:21-56](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/tests/Application.UnitTests/Auth/Validators/RegisterCommandValidatorTests.cs#L21): `[Theory][InlineData("")][InlineData(" ")][InlineData(null)]` and `ShouldHaveValidationErrorFor(x => x.Email).WithErrorMessage("Email is required.")`.
+     - [AddToDoItemCommandValidatorTests.cs:59-75](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/tests/Application.UnitTests/Todos/Validators/AddToDoItemCommandValidatorTests.cs#L59): `new string('A', 101)` as a max-length edge case.
   4. **Data-model constraints mirroring the validators.**
-     - [ToDoItemConfiguration.cs:13-19](src/backend/ToDoList.Infrastructure/Persistence/Configurations/ToDoItemConfiguration.cs#L13): `.Property(e => e.Title).IsRequired().HasMaxLength(100)` and `Description ... HasMaxLength(500)`.
-     - [UserConfiguration.cs:14-19](src/backend/ToDoList.Infrastructure/Persistence/Configurations/UserConfiguration.cs#L14), commit 4c65e6b: `Email ... IsRequired().HasMaxLength(100)`.
+     - [ToDoItemConfiguration.cs:13-19](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Infrastructure/Persistence/Configurations/ToDoItemConfiguration.cs#L13): `.Property(e => e.Title).IsRequired().HasMaxLength(100)` and `Description ... HasMaxLength(500)`.
+     - [UserConfiguration.cs:14-19](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Infrastructure/Persistence/Configurations/UserConfiguration.cs#L14), commit 4c65e6b: `Email ... IsRequired().HasMaxLength(100)`.
      - The limits match the validators. The model was changed in 8bad369 (`MakeToDoGroupIdNullable` migration).
-  5. **Frontend form validation.** [register.component.ts:27-33](src/frontend/src/app/auth/register/register.component.ts#L27), commits 699b806 and 8bad369.
+  5. **Frontend form validation.** [register.component.ts:27-33](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/app/auth/register/register.component.ts#L27), commits 699b806 and 8bad369.
      - Snippet: `Validators.required, Validators.email, Validators.maxLength(100)` and the password pattern `/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).+$/`, which mirrors the backend rule.
 - **Gaps:**
   - There are no exact-boundary tests (100 vs 101 characters, an 8-character password).
@@ -493,19 +493,19 @@
 - **Verdict:** Partially covered. Libraries were added with aligned versions and one npm lock file was regenerated. No conflict resolution or removal was found.
 - **Evidence:**
   1. **Backend NuGet packages added, with versions aligned.** Commit 2003af9.
-     - [ToDoList.Infrastructure.csproj:10-20](src/backend/ToDoList.Infrastructure/ToDoList.Infrastructure.csproj#L10), [ToDoList.Api.csproj:10-24](src/backend/ToDoList.Api/ToDoList.Api.csproj#L10) and [ToDoList.Application.csproj:10-15](src/backend/ToDoList.Application/ToDoList.Application.csproj#L10).
+     - [ToDoList.Infrastructure.csproj:10-20](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Infrastructure/ToDoList.Infrastructure.csproj#L10), [ToDoList.Api.csproj:10-24](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Api/ToDoList.Api.csproj#L10) and [ToDoList.Application.csproj:10-15](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Application/ToDoList.Application.csproj#L10).
      - The commit bumped `Microsoft.AspNetCore.OpenApi` from `10.0.5` to `10.0.7` to match the EF Core `10.0.7` packages.
      - It added the EF Core (SqlServer, Design, Tools), MediatR, FluentValidation, Serilog and Swashbuckle (`10.1.7`) packages. `PrivateAssets` is set on the Design and Tools packages.
      - *Spot-check: the OpenApi bump diff in 2003af9 was confirmed by orchestrator.*
   2. **Auth libraries added for the auth feature.** Commit 4c65e6b.
-     - [ToDoList.Api.csproj:11](src/backend/ToDoList.Api/ToDoList.Api.csproj#L11): `Microsoft.AspNetCore.Authentication.JwtBearer 10.0.7`. Line 23: `Swashbuckle.AspNetCore.Filters 10.0.1`.
-     - [ToDoList.Application.csproj:10](src/backend/ToDoList.Application/ToDoList.Application.csproj#L10): `BCrypt.Net-Next 4.2.0`. Line 14: `Microsoft.Extensions.Configuration.Abstractions 10.0.7`.
+     - [ToDoList.Api.csproj:11](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Api/ToDoList.Api.csproj#L11): `Microsoft.AspNetCore.Authentication.JwtBearer 10.0.7`. Line 23: `Swashbuckle.AspNetCore.Filters 10.0.1`.
+     - [ToDoList.Application.csproj:10](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Application/ToDoList.Application.csproj#L10): `BCrypt.Net-Next 4.2.0`. Line 14: `Microsoft.Extensions.Configuration.Abstractions 10.0.7`.
   3. **npm library added, with the lock file regenerated.** Commit 699b806.
-     - [package.json:12](src/frontend/package.json#L12): `"@lucide/angular": "^1.16.0"`.
-     - [package-lock.json](src/frontend/package-lock.json): +14 lines.
+     - [package.json:12](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/package.json#L12): `"@lucide/angular": "^1.16.0"`.
+     - [package-lock.json](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/package-lock.json): +14 lines.
      - The original `package.json` and lock file came from the `ng new` scaffold in daf7ca7, and the `"packageManager": "npm@11.12.1"` pin is part of that scaffold.
      - *Spot-check: the 699b806 diff was confirmed by orchestrator.*
-  4. **Test project dependencies.** [Application.UnitTests.csproj](tests/Application.UnitTests/Application.UnitTests.csproj), commit 2003af9: `xunit 2.9.3`, `Moq 4.20.72`, `FluentAssertions 8.9.0`, `MockQueryable.Moq 10.0.5` and `coverlet.collector 6.0.4`.
+  4. **Test project dependencies.** [Application.UnitTests.csproj](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/tests/Application.UnitTests/Application.UnitTests.csproj), commit 2003af9: `xunit 2.9.3`, `Moq 4.20.72`, `FluentAssertions 8.9.0`, `MockQueryable.Moq 10.0.5` and `coverlet.collector 6.0.4`.
   5. **Clean Architecture project references.** Commit 099c835. Weak, because these are project references, not packages.
 - **Gaps:**
   - **Resolving version conflicts is not shown.** There are no downgrades, overrides or warning fixes. The single OpenApi bump is weak evidence.
@@ -528,25 +528,25 @@
 - **Status:** Done
 - **Verdict:** Partially covered. Only the database is containerized. The app itself has no Dockerfile and no container run.
 - **Evidence:**
-  1. **Compose file defining a SQL Server container.** [docker-compose.yml:3-21](docker-compose.yml#L3). Commit 099c835, later touched by 2003af9 and 4c65e6b.
+  1. **Compose file defining a SQL Server container.** [docker-compose.yml:3-21](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/docker-compose.yml#L3). Commit 099c835, later touched by 2003af9 and 4c65e6b.
      - Snippet: `image: mcr.microsoft.com/mssql/server:2022-latest`, `- MSSQL_SA_PASSWORD=${Database__Password}`, `- "1433:1433"`, `- sql_data:/var/opt/mssql`.
      - The container is configured from the same `Database__*` variable the app reads.
      - *Spot-check: blame on lines 3–11 confirmed 099c835 by orchestrator.*
-  2. **`.dockerignore`.** [.dockerignore:1-12](.dockerignore#L1). Commit 099c835. Weak, because there's no Dockerfile for it to apply to.
+  2. **`.dockerignore`.** [.dockerignore:1-12](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/.dockerignore#L1). Commit 099c835. Weak, because there's no Dockerfile for it to apply to.
      - Snippet: `**/.env`, `**/bin`, `**/obj`, `**/node_modules`, `**/.angular`.
   3. **Configuration through environment variables.** Commits 099c835, 4c65e6b and 2003af9.
-     - [.env.example:1-7](.env.example#L1): `Database__Server=localhost,1433`, `Database__Password=...`, `Jwt__Secret=`.
-     - [Program.cs:15](src/backend/ToDoList.Api/Program.cs#L15): `Env.TraversePath().NoClobber().Load();`, so real environment variables win over `.env`.
-     - [DatabaseOptions.cs:4-26](src/backend/ToDoList.Infrastructure/Options/DatabaseOptions.cs#L4) builds the connection string from those values.
+     - [.env.example:1-7](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/.env.example#L1): `Database__Server=localhost,1433`, `Database__Password=...`, `Jwt__Secret=`.
+     - [Program.cs:15](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Api/Program.cs#L15): `Env.TraversePath().NoClobber().Load();`, so real environment variables win over `.env`.
+     - [DatabaseOptions.cs:4-26](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Infrastructure/Options/DatabaseOptions.cs#L4) builds the connection string from those values.
      - Config can be injected by a container, but the server defaults to `localhost`.
      - *Spot-check: blame on Program.cs:15 confirmed 2003af9.*
   4. **Environment-adjustable CORS and a retrying DB connection.** Weak, because they weren't written for containers.
-     - [Program.cs:35-36](src/backend/ToDoList.Api/Program.cs#L35): `AllowedOrigins` from config. Commit daf7ca7.
-     - [DependencyInjection.cs:34](src/backend/ToDoList.Infrastructure/DependencyInjection.cs#L34): `EnableRetryOnFailure`. Commit 2003af9.
+     - [Program.cs:35-36](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Api/Program.cs#L35): `AllowedOrigins` from config. Commit daf7ca7.
+     - [DependencyInjection.cs:34](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Infrastructure/DependencyInjection.cs#L34): `EnableRetryOnFailure`. Commit 2003af9.
 - **Gaps:**
   - **No Dockerfile has ever existed**, and there is no VS Docker support.
   - The API and the Angular app are not containerized. The compose file has no app services and no `depends_on`.
-  - The DB healthcheck is commented out ([docker-compose.yml:13-18](docker-compose.yml#L13)).
+  - The DB healthcheck is commented out ([docker-compose.yml:13-18](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/docker-compose.yml#L13)).
   - Nothing sets `ASPNETCORE_URLS` or container ports, and `UseHttpsRedirection` is on.
   - There is no container build or run validation, no CI and no docs.
   - "Builds and runs successfully in container" is not supported.
@@ -567,23 +567,23 @@
 - **Verdict:** Partially covered. The CLI artifacts are clear, but which command produced each one is inferred, since no command is recorded anywhere.
 - **Evidence:**
   1. **EF Core migrations created with `dotnet ef migrations add`.** High confidence.
-     - Five migrations in [Persistence/Migrations](src/backend/ToDoList.Infrastructure/Persistence/Migrations/), each with a timestamped name and a `.Designer.cs`:
+     - Five migrations in [Persistence/Migrations](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Infrastructure/Persistence/Migrations/), each with a timestamped name and a `.Designer.cs`:
        - `InitialCreate` (2003af9)
        - `AddToDoGroup` (daf7ca7)
        - `AddUsersRefreshTokensTags` (4c65e6b)
        - `MakeToDoGroupIdNullable` and `CascadeDeleteToDoItemsOnGroupDelete` (8bad369)
-     - [ApplicationDbContextModelSnapshot.cs](src/backend/ToDoList.Infrastructure/Persistence/Migrations/ApplicationDbContextModelSnapshot.cs) is regenerated in each of those 4 commits.
-     - Each migration lines up with a hand-made model change in the same commit, for example [ToDoItemConfiguration.cs:36](src/backend/ToDoList.Infrastructure/Persistence/Configurations/ToDoItemConfiguration.cs#L36) `.HasForeignKey(ti => ti.ToDoGroupId)` → the `CascadeDelete...` migration.
+     - [ApplicationDbContextModelSnapshot.cs](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Infrastructure/Persistence/Migrations/ApplicationDbContextModelSnapshot.cs) is regenerated in each of those 4 commits.
+     - Each migration lines up with a hand-made model change in the same commit, for example [ToDoItemConfiguration.cs:36](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Infrastructure/Persistence/Configurations/ToDoItemConfiguration.cs#L36) `.HasForeignKey(ti => ti.ToDoGroupId)` → the `CascadeDelete...` migration.
      - *Spot-check: snapshot commits 2003af9, daf7ca7, 4c65e6b and 8bad369 confirmed by orchestrator.*
   2. **Angular app scaffolded with `ng new`, and a generated file modified later.** Commits daf7ca7 and 8bad369.
      - daf7ca7 added `angular.json`, `package.json`, `tsconfig*.json` and the `app.*` files.
-     - [package.json:4-10](src/frontend/package.json#L4) has the scripts `"start": "ng serve"`, `"build": "ng build"` and `"test": "ng test"`.
-     - [angular.json:11-15](src/frontend/angular.json#L11) has `"@schematics/angular:component": {"style": "scss"}`.
-     - **Modified afterwards:** in 8bad369 you replaced the scaffolded test `it('should render title' ... toContain('Hello, frontend'))` in [app.spec.ts](src/frontend/src/app/app.spec.ts) with `it('should render a router-outlet' ... querySelector('router-outlet'))`.
+     - [package.json:4-10](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/package.json#L4) has the scripts `"start": "ng serve"`, `"build": "ng build"` and `"test": "ng test"`.
+     - [angular.json:11-15](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/angular.json#L11) has `"@schematics/angular:component": {"style": "scss"}`.
+     - **Modified afterwards:** in 8bad369 you replaced the scaffolded test `it('should render title' ... toContain('Hello, frontend'))` in [app.spec.ts](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/app/app.spec.ts) with `it('should render a router-outlet' ... querySelector('router-outlet'))`.
      - *Orchestrator correction: the worker said this was replaced in daf7ca7. `git log` shows daf7ca7 added the stock test and 8bad369 replaced it.*
-  3. **EF CLI tooling packages.** Medium-high confidence. [ToDoList.Infrastructure.csproj:11-19](src/backend/ToDoList.Infrastructure/ToDoList.Infrastructure.csproj#L11). Commits 2003af9 and 099c835.
+  3. **EF CLI tooling packages.** Medium-high confidence. [ToDoList.Infrastructure.csproj:11-19](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Infrastructure/ToDoList.Infrastructure.csproj#L11). Commits 2003af9 and 099c835.
      - `Microsoft.EntityFrameworkCore.Design` and `.Tools` 10.0.7 with `<PrivateAssets>all</PrivateAssets>`, the shape `dotnet add package` writes. These are prerequisites for `dotnet ef`.
-  4. **Solution and project structure from `dotnet new` / `dotnet sln`.** Medium confidence. [ToDoList.slnx](ToDoList.slnx).
+  4. **Solution and project structure from `dotnet new` / `dotnet sln`.** Medium confidence. [ToDoList.slnx](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/ToDoList.slnx).
      - In 099c835 the `dotnet new classlib` `Class1.cs` stubs were deleted and the projects moved under `src/backend/`.
      - In 2003af9 `ProjectReference` entries were added, the output of `dotnet add reference`.
   5. **`npm install @lucide/angular`** (or `ng add`). Commit 699b806: `package.json` plus the regenerated lock file. Weak, because the exact command isn't recorded.
@@ -608,29 +608,29 @@
 - **Verdict:** Covered for authentication, authorization, validation and data protection. The "updated components to fix vulnerabilities" outcome is partial. **An open IDOR remains on to-do items** (see Gaps).
 - **Evidence:**
   1. **JWT bearer auth with strict validation, rate limiting, a CORS allow-list and a fail-fast secret.** Commit 4c65e6b.
-     - [Program.cs:60-78](src/backend/ToDoList.Api/Program.cs#L60-L78): `var jwtSecret = builder.Configuration["Jwt:Secret"] ?? throw new InvalidOperationException(...)`, then `ValidateIssuerSigningKey = true, ValidateLifetime = true, ValidateAudience = true, ValidateIssuer = true, ClockSkew = TimeSpan.Zero`.
-     - [Program.cs:49-58](src/backend/ToDoList.Api/Program.cs#L49-L58): `options.AddFixedWindowLimiter("auth", ...)`.
-     - [Program.cs:35-47](src/backend/ToDoList.Api/Program.cs#L35-L47): `corsBuilder.WithOrigins(allowedOrigins)...AllowCredentials()`.
+     - [Program.cs:60-78](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Api/Program.cs#L60-L78): `var jwtSecret = builder.Configuration["Jwt:Secret"] ?? throw new InvalidOperationException(...)`, then `ValidateIssuerSigningKey = true, ValidateLifetime = true, ValidateAudience = true, ValidateIssuer = true, ClockSkew = TimeSpan.Zero`.
+     - [Program.cs:49-58](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Api/Program.cs#L49-L58): `options.AddFixedWindowLimiter("auth", ...)`.
+     - [Program.cs:35-47](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Api/Program.cs#L35-L47): `corsBuilder.WithOrigins(allowedOrigins)...AllowCredentials()`.
      - *Spot-check: blame on lines 52, 63–64, 68 and 75 confirmed 4c65e6b by orchestrator.*
   2. **Authorization by default, with the user ID taken from the token.** Commits 4c65e6b, 7b45168 and de50886.
-     - [BaseController.cs:10-13](src/backend/ToDoList.Api/Controllers/BaseController.cs#L10-L13): `[Authorize] public abstract class BaseController`.
-     - [BaseController.cs:24-34](src/backend/ToDoList.Api/Controllers/BaseController.cs#L24-L34): `GetUserId()` parses the claim and throws `UnauthorizedAccessException` if it's missing.
-     - [AuthController.cs:20-22](src/backend/ToDoList.Api/Controllers/AuthController.cs#L20-L22): `[AllowAnonymous]` and `[EnableRateLimiting("auth")]` on register and login only.
+     - [BaseController.cs:10-13](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Api/Controllers/BaseController.cs#L10-L13): `[Authorize] public abstract class BaseController`.
+     - [BaseController.cs:24-34](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Api/Controllers/BaseController.cs#L24-L34): `GetUserId()` parses the claim and throws `UnauthorizedAccessException` if it's missing.
+     - [AuthController.cs:20-22](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Api/Controllers/AuthController.cs#L20-L22): `[AllowAnonymous]` and `[EnableRateLimiting("auth")]` on register and login only.
   3. **Refresh-token protection.** Commit 4c65e6b, with de50886 changing the cookie clearing.
-     - [TokenProviderService.cs:48-55](src/backend/ToDoList.Infrastructure/Services/TokenProviderService.cs#L48-L55): the token is 64 bytes from `RandomNumberGenerator`.
-     - [RefreshTokenCommandHandler.cs:40-60](src/backend/ToDoList.Application/Features/Auth/Handlers/RefreshTokenCommandHandler.cs#L40-L60): rotation, with `IsRevoked`/`IsExpired` checks, then `RevokedAt = DateTime.UtcNow` and a new token.
-     - [LogoutCommandHandler.cs:19-26](src/backend/ToDoList.Application/Features/Auth/Handlers/LogoutCommandHandler.cs#L19-L26): logout revokes the token server-side.
-     - [AuthController.cs:72-92](src/backend/ToDoList.Api/Controllers/AuthController.cs#L72-L92): `new CookieOptions { HttpOnly = true, Secure = true, SameSite = SameSiteMode.None, ... }`.
+     - [TokenProviderService.cs:48-55](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Infrastructure/Services/TokenProviderService.cs#L48-L55): the token is 64 bytes from `RandomNumberGenerator`.
+     - [RefreshTokenCommandHandler.cs:40-60](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Application/Features/Auth/Handlers/RefreshTokenCommandHandler.cs#L40-L60): rotation, with `IsRevoked`/`IsExpired` checks, then `RevokedAt = DateTime.UtcNow` and a new token.
+     - [LogoutCommandHandler.cs:19-26](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Application/Features/Auth/Handlers/LogoutCommandHandler.cs#L19-L26): logout revokes the token server-side.
+     - [AuthController.cs:72-92](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Api/Controllers/AuthController.cs#L72-L92): `new CookieOptions { HttpOnly = true, Secure = true, SameSite = SameSiteMode.None, ... }`.
      - The access token lives 30 minutes and is kept in memory on the frontend.
   4. **Input validation and password protection.** Commit 4c65e6b, with tests in 6938151.
-     - [RegisterCommandValidator.cs:12-23](src/backend/ToDoList.Application/Features/Auth/Validators/RegisterCommandValidator.cs#L12-L23): `.MinimumLength(8)` and `.Matches(@"[A-Z]")`, `[a-z]` and `[0-9]`.
-     - [RegisterCommandHandler.cs:38](src/backend/ToDoList.Application/Features/Auth/Handlers/RegisterCommandHandler.cs#L38): `BCrypt.Net.BCrypt.HashPassword(...)`.
-     - [LoginCommandHandler.cs:32](src/backend/ToDoList.Application/Features/Auth/Handlers/LoginCommandHandler.cs#L32): `BCrypt.Verify` with a generic `"Invalid email or password."`, so the response doesn't reveal whether an email exists.
+     - [RegisterCommandValidator.cs:12-23](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Application/Features/Auth/Validators/RegisterCommandValidator.cs#L12-L23): `.MinimumLength(8)` and `.Matches(@"[A-Z]")`, `[a-z]` and `[0-9]`.
+     - [RegisterCommandHandler.cs:38](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Application/Features/Auth/Handlers/RegisterCommandHandler.cs#L38): `BCrypt.Net.BCrypt.HashPassword(...)`.
+     - [LoginCommandHandler.cs:32](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Application/Features/Auth/Handlers/LoginCommandHandler.cs#L32): `BCrypt.Verify` with a generic `"Invalid email or password."`, so the response doesn't reveal whether an email exists.
   5. **Access-control fix to existing code: scoping groups to their owner.** Commit de50886 (tags followed the same pattern in 7b45168).
      - Diff: `- GetToDoGroupsQuery(int PageNumber, int PageSize)` became `+ GetToDoGroupsQuery(int PageNumber, int PageSize, Guid UserId)`, plus `+ .Where(u => u.UserId == request.UserId)` and `+ new AddToDoGroupCommand(request.Name, GetUserId())`.
      - A separate `AddToDoGroup` DTO stops the client from setting `UserId` (mass assignment).
      - Before this fix, any user could list every group.
-     - Links: [GetToDoGroupsQueryHandler.cs:19](src/backend/ToDoList.Application/Features/Groups/Handlers/GetToDoGroupsQueryHandler.cs#L19), [GetTagsQueryHandler.cs:19](src/backend/ToDoList.Application/Features/Tags/Handlers/GetTagsQueryHandler.cs#L19).
+     - Links: [GetToDoGroupsQueryHandler.cs:19](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Application/Features/Groups/Handlers/GetToDoGroupsQueryHandler.cs#L19), [GetTagsQueryHandler.cs:19](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Application/Features/Tags/Handlers/GetTagsQueryHandler.cs#L19).
      - *Spot-check: the de50886 diff lines were confirmed.*
      - Secrets: `.gitignore` has `*.env`, and `.env` was never committed. `Jwt__Secret` is blank in `.env.example` and `appsettings.json`.
 - **Gaps:**
@@ -659,24 +659,24 @@
 - **Status:** Done
 - **Verdict:** Partially covered. Routing, a guard and the navigation flows are clearly yours. The tests cover the guard and `router.navigate` calls, but there is no route-level test.
 - **Evidence:**
-  1. **Route configuration: a guarded layout, lazy-loaded views and a default redirect.** [app.routes.ts:5-26](src/frontend/src/app/app.routes.ts#L5). Commits daf7ca7 and 699b806.
+  1. **Route configuration: a guarded layout, lazy-loaded views and a default redirect.** [app.routes.ts:5-26](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/app/app.routes.ts#L5). Commits daf7ca7 and 699b806.
      - Snippet: `{ path: '', component: LayoutComponent, canActivate: [authGuard], children: [{ path: 'todos', loadComponent: () => import('./todos/todos.component')... }] }`, `{ path: 'login', loadComponent: ... }`, `{ path: 'register', ... }` and `{ path: '', redirectTo: 'todos', pathMatch: 'full' }`.
      - This is not CLI boilerplate; the scaffold's route array is empty.
      - *Spot-check: blame on all 26 lines confirmed daf7ca7 and 699b806 by orchestrator.*
-  2. **Auth guard redirecting to /login.** [auth.guard.ts:5-13](src/frontend/src/app/auth/auth.guard.ts#L5). Commit 699b806.
+  2. **Auth guard redirecting to /login.** [auth.guard.ts:5-13](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/app/auth/auth.guard.ts#L5). Commit 699b806.
      - Snippet: `if (authService.isAuthenticated()) { return true; } return router.createUrlTree(['/login']);`
      - *Spot-check: blame confirmed.*
-  3. **Navigation in code.** [auth.service.ts](src/frontend/src/app/auth/auth.service.ts). Commits 699b806 and 9e78d47.
+  3. **Navigation in code.** [auth.service.ts](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/app/auth/auth.service.ts). Commits 699b806 and 9e78d47.
      - `tap(() => this.router.navigate(['/todos']))` after login, register and refresh.
      - `this.router.navigate(['/login'])` after logout, including in the `catchError` branch that 9e78d47 added, so a failed logout still navigates.
   4. **Templates that link the views.**
-     - [app.html:2](src/frontend/src/app/app.html#L2) and [layout.component.html:6](src/frontend/src/app/core/layout/layout.component.html#L6): the root and nested `<router-outlet>`.
-     - [login.component.html:61](src/frontend/src/app/auth/login/login.component.html#L61): `routerLink="/register"`.
-     - [register.component.html:82](src/frontend/src/app/auth/register/register.component.html#L82): `routerLink="/login"`.
-     - [sidebar.component.html:19](src/frontend/src/app/core/sidebar/sidebar.component.html#L19): `routerLink="/todos"` (8bad369).
+     - [app.html:2](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/app/app.html#L2) and [layout.component.html:6](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/app/core/layout/layout.component.html#L6): the root and nested `<router-outlet>`.
+     - [login.component.html:61](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/app/auth/login/login.component.html#L61): `routerLink="/register"`.
+     - [register.component.html:82](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/app/auth/register/register.component.html#L82): `routerLink="/login"`.
+     - [sidebar.component.html:19](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/app/core/sidebar/sidebar.component.html#L19): `routerLink="/todos"` (8bad369).
   5. **Navigation tests.** Both spec files were added in 8bad369.
-     - [auth.guard.spec.ts:15-51](src/frontend/src/app/auth/auth.guard.spec.ts#L15): `expect(router.serializeUrl(result as UrlTree)).toBe('/login')`.
-     - [auth.service.spec.ts](src/frontend/src/app/auth/auth.service.spec.ts): `vi.spyOn(router, 'navigate')` and `expect(router.navigate).toHaveBeenCalledWith(['/todos'])` / `(['/login'])` for login, register and logout.
+     - [auth.guard.spec.ts:15-51](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/app/auth/auth.guard.spec.ts#L15): `expect(router.serializeUrl(result as UrlTree)).toBe('/login')`.
+     - [auth.service.spec.ts](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/app/auth/auth.service.spec.ts): `vi.spyOn(router, 'navigate')` and `expect(router.navigate).toHaveBeenCalledWith(['/todos'])` / `(['/login'])` for login, register and logout.
      - *Orchestrator correction: the worker guessed 6938151 for the service spec, but `git log` shows 8bad369.*
 - **Gaps:**
   - There is no route-level test: no `RouterTestingHarness`, and nothing loads `app.routes`. This is weak against "tests covering main flows".
@@ -697,20 +697,20 @@
 - **Status:** Done
 - **Verdict:** Partially covered. The middleware is integrated and the pipeline is configured and ordered. Only the client-side interceptor has tests; the backend middleware has none.
 - **Evidence:**
-  1. **HTTP pipeline configuration and ordering.** [Program.cs:109-123](src/backend/ToDoList.Api/Program.cs#L109-L123).
+  1. **HTTP pipeline configuration and ordering.** [Program.cs:109-123](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Api/Program.cs#L109-L123).
      - The order is `UseSerilogRequestLogging` (2003af9), then `UseExceptionHandler` (2003af9), `UseHttpsRedirection` (template), `UseCors` (daf7ca7), `UseRateLimiter` and `UseAuthentication` (4c65e6b), `UseAuthorization` (template) and `MapControllers`.
      - Request logging is outermost. The exception handler wraps everything below it. CORS runs before the rate limiter and auth. Authentication runs before authorization.
-     - Registration: [Program.cs:32-33](src/backend/ToDoList.Api/Program.cs#L32-L33) has `AddExceptionHandler<GlobalExceptionHandler>()` and `AddProblemDetails()`. `AddRateLimiter("auth")` is at lines 49–58 and `AddAuthentication().AddJwtBearer()` at lines 60–78.
+     - Registration: [Program.cs:32-33](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Api/Program.cs#L32-L33) has `AddExceptionHandler<GlobalExceptionHandler>()` and `AddProblemDetails()`. `AddRateLimiter("auth")` is at lines 49–58 and `AddAuthentication().AddJwtBearer()` at lines 60–78.
      - *Spot-check: blame on lines 109–123 confirmed by orchestrator.*
-  2. **`GlobalExceptionHandler` (`IExceptionHandler`).** [GlobalExceptionHandler.cs:7-47](src/backend/ToDoList.Api/Middleware/GlobalExceptionHandler.cs#L7-L47). Commit 2003af9.
+  2. **`GlobalExceptionHandler` (`IExceptionHandler`).** [GlobalExceptionHandler.cs:7-47](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Api/Middleware/GlobalExceptionHandler.cs#L7-L47). Commit 2003af9.
      - `ValidationException` returns 400 `ValidationProblemDetails`. Anything else is logged and returns 500 ProblemDetails.
   3. **MediatR pipeline behaviours.** These are in-process, not ASP.NET HTTP middleware. Commit 2003af9.
-     - [DependencyInjection.cs:20-21](src/backend/ToDoList.Application/DependencyInjection.cs#L20-L21) registers `LoggingBehavior` first, so it is outer and times validation, then `ValidationBehavior`.
-     - [LoggingBehaviour.cs:10-33](src/backend/ToDoList.Application/Common/Behaviours/LoggingBehaviour.cs#L10-L33) logs `[START]`, starts a `Stopwatch`, calls `await next()`, then logs `[END] ... in {ElapsedMilliseconds} ms`.
-     - [ValidationBehaviour.cs:7-43](src/backend/ToDoList.Application/Common/Behaviours/ValidationBehaviour.cs#L7-L43) calls `next()` straight away when there are no validators. Otherwise it throws `ValidationException`, which item 2 maps to 400.
+     - [DependencyInjection.cs:20-21](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Application/DependencyInjection.cs#L20-L21) registers `LoggingBehavior` first, so it is outer and times validation, then `ValidationBehavior`.
+     - [LoggingBehaviour.cs:10-33](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Application/Common/Behaviours/LoggingBehaviour.cs#L10-L33) logs `[START]`, starts a `Stopwatch`, calls `await next()`, then logs `[END] ... in {ElapsedMilliseconds} ms`.
+     - [ValidationBehaviour.cs:7-43](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Application/Common/Behaviours/ValidationBehaviour.cs#L7-L43) calls `next()` straight away when there are no validators. Otherwise it throws `ValidationException`, which item 2 maps to 400.
   4. **Client-side interceptor with tests.** Secondary evidence, because it is client-side.
-     - [auth.interceptor.ts:9-27](src/frontend/src/app/auth/auth.interceptor.ts#L9-L27): `withCredentials` and a Bearer token, plus a 401 refresh that queues waiting requests through a `BehaviorSubject`. Commit 699b806, with the logout exclusion added in 9e78d47.
-     - [auth.interceptor.spec.ts](src/frontend/src/app/auth/auth.interceptor.spec.ts) has 6 specs, including edge cases: no token, the Bearer token attached, 401 triggering a refresh, a refresh URL not being retried, and non-401 errors passed through. Commit 8bad369.
+     - [auth.interceptor.ts:9-27](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/app/auth/auth.interceptor.ts#L9-L27): `withCredentials` and a Bearer token, plus a 401 refresh that queues waiting requests through a `BehaviorSubject`. Commit 699b806, with the logout exclusion added in 9e78d47.
+     - [auth.interceptor.spec.ts](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/app/auth/auth.interceptor.spec.ts) has 6 specs, including edge cases: no token, the Bearer token attached, 401 triggering a refresh, a refresh URL not being retried, and non-401 errors passed through. Commit 8bad369.
      - *Spot-check: the spec was added in 8bad369.*
   5. **The rate limiter is limited to the auth endpoints** through the `"auth"` policy, so other endpoints aren't affected. Weak, because there are no integration tests.
 - **Gaps:**
@@ -736,20 +736,20 @@
 - **Status:** Done
 - **Verdict:** Partially covered. Centralized handling and the refactor to a shared error mapping are real. There is no design note, and the framework integration is thin.
 - **Evidence:**
-  1. **Centralized `IExceptionHandler` with ProblemDetails.** [GlobalExceptionHandler.cs:7-47](src/backend/ToDoList.Api/Middleware/GlobalExceptionHandler.cs#L7-L47). Commit 2003af9.
-     - Registered at [Program.cs:32-33](src/backend/ToDoList.Api/Program.cs#L32-L33) and [Program.cs:111](src/backend/ToDoList.Api/Program.cs#L111).
+  1. **Centralized `IExceptionHandler` with ProblemDetails.** [GlobalExceptionHandler.cs:7-47](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Api/Middleware/GlobalExceptionHandler.cs#L7-L47). Commit 2003af9.
+     - Registered at [Program.cs:32-33](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Api/Program.cs#L32-L33) and [Program.cs:111](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Api/Program.cs#L111).
      - Snippet: `logger.LogWarning(...)` plus `ValidationProblemDetails { Status = 400, Title = "Validation Error" }` for validation errors. For everything else, `logger.LogError(exception, ...)` plus `ProblemDetails { Status = 500, Detail = "An unexpected error occurred on the server." }`.
      - It logs at different levels and returns a generic 500 message, so server internals don't leak.
      - *Spot-check: blame confirmed by orchestrator in an earlier topic.*
   2. **Refactor to one consistent pattern: ad-hoc `BadRequest`/`NotFound` replaced with `ErrorResult`.** Commits 4c65e6b and 7b45168.
-     - 4c65e6b added the typed mapping in [BaseController.cs:15-22](src/backend/ToDoList.Api/Controllers/BaseController.cs#L15-L22): `ErrorResult(Error error) => error.Type switch { NotFound => NotFound(...), Conflict => Conflict(...), Forbidden => StatusCode(403, ...), Unauthorized => Unauthorized(...), _ => BadRequest(...) }`.
+     - 4c65e6b added the typed mapping in [BaseController.cs:15-22](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Api/Controllers/BaseController.cs#L15-L22): `ErrorResult(Error error) => error.Type switch { NotFound => NotFound(...), Conflict => Conflict(...), Forbidden => StatusCode(403, ...), Unauthorized => Unauthorized(...), _ => BadRequest(...) }`.
      - 7b45168 moved the existing controllers over to it: `- return BadRequest(result.Error);` / `- return NotFound(result.Error);` became `+ return (ActionResult)ErrorResult(result.Error!);`.
      - This also restored the 404, 409 and 403 status codes that the earlier blanket `BadRequest` lost.
      - *Spot-check: the 7b45168 diff has 16 ad-hoc returns removed and 16 `ErrorResult` calls added; the BaseController blame is 4c65e6b. Confirmed by orchestrator.*
-  3. **Errors are classified by kind.** Expected domain failures use the `Result<T>`/`Error` type ([Error.cs](src/backend/ToDoList.Domain/Shared/Error.cs), 2003af9 and 4c65e6b) and go through `ErrorResult`. Validation failures throw ([ValidationBehaviour.cs:38](src/backend/ToDoList.Application/Common/Behaviours/ValidationBehaviour.cs#L38)), and the handler converts them to 400. Unexpected failures become a logged 500.
+  3. **Errors are classified by kind.** Expected domain failures use the `Result<T>`/`Error` type ([Error.cs](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Domain/Shared/Error.cs), 2003af9 and 4c65e6b) and go through `ErrorResult`. Validation failures throw ([ValidationBehaviour.cs:38](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Application/Common/Behaviours/ValidationBehaviour.cs#L38)), and the handler converts them to 400. Unexpected failures become a logged 500.
   4. **Frontend error handling with RxJS.** Secondary evidence.
-     - [auth.interceptor.ts:19-26](src/frontend/src/app/auth/auth.interceptor.ts#L19-L26) and [:45-50](src/frontend/src/app/auth/auth.interceptor.ts#L45-L50) (699b806, plus 9e78d47): a 401 triggers a token refresh and retry, and other errors are re-thrown with `throwError`.
-     - [login.component.ts:36-43](src/frontend/src/app/auth/login/login.component.ts#L36-L43): a 401 shows "Invalid email or password."; other errors show a generic message.
+     - [auth.interceptor.ts:19-26](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/app/auth/auth.interceptor.ts#L19-L26) and [:45-50](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/app/auth/auth.interceptor.ts#L45-L50) (699b806, plus 9e78d47): a 401 triggers a token refresh and retry, and other errors are re-thrown with `throwError`.
+     - [login.component.ts:36-43](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/app/auth/login/login.component.ts#L36-L43): a 401 shows "Invalid email or password."; other errors show a generic message.
      - The logout `catchError` in `auth.service.ts` came from 9e78d47.
 - **Gaps:**
   - **No design note.** The README has only a heading, so outcome 3 is not covered.
@@ -782,24 +782,24 @@
 - **Status:** Done
 - **Verdict:** Covered for applying styling to templates. "Renders correctly according to requirements" has no visual verification.
 - **Evidence:**
-  1. **Global design system.** [styles.scss](src/frontend/src/styles.scss) (59 lines, all yours), from daf7ca7, then 699b806, then 8bad369.
+  1. **Global design system.** [styles.scss](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/styles.scss) (59 lines, all yours), from daf7ca7, then 699b806, then 8bad369.
      - Before (daf7ca7): only the CLI comment `/* You can add global styles to this file... */`.
      - After:
-       - [lines 1-31](src/frontend/src/styles.scss#L1-L31): `:root` tokens, such as `--color-bg: #FDFBF7; --color-fg: #3A3529; --color-primary: #FFA07A; --radius: 10px;` and the status colour pairs.
-       - [lines 33-35](src/frontend/src/styles.scss#L33-L35): the `box-sizing` reset.
-       - [lines 37-43](src/frontend/src/styles.scss#L37-L43): `body` typography, `font-family: 'Nunito', system-ui, -apple-system, sans-serif`.
-       - [lines 45-59](src/frontend/src/styles.scss#L45-L59): normalisation for `a`, `button` and `input`.
+       - [lines 1-31](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/styles.scss#L1-L31): `:root` tokens, such as `--color-bg: #FDFBF7; --color-fg: #3A3529; --color-primary: #FFA07A; --radius: 10px;` and the status colour pairs.
+       - [lines 33-35](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/styles.scss#L33-L35): the `box-sizing` reset.
+       - [lines 37-43](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/styles.scss#L37-L43): `body` typography, `font-family: 'Nunito', system-ui, -apple-system, sans-serif`.
+       - [lines 45-59](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/styles.scss#L45-L59): normalisation for `a`, `button` and `input`.
      - Every component SCSS uses the tokens through `var(--color-*)`.
      - *Spot-check: tokens blame 8bad369, and the daf7ca7 content was the CLI comment only. Confirmed by orchestrator. Orchestrator correction: the worker gave the reset as lines 31–33; it is 33–35.*
-  2. **Font import.** [index.html:11](src/frontend/src/index.html#L11) loads Google Fonts `Nunito:wght@400;500;600;700&display=swap`. Commit 8bad369. *Spot-check: blame confirmed.*
-  3. **App shell layout.** [layout.component.scss:1-18](src/frontend/src/app/core/layout/layout.component.scss#L1). Commits 699b806 and 8bad369.
+  2. **Font import.** [index.html:11](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/index.html#L11) loads Google Fonts `Nunito:wght@400;500;600;700&display=swap`. Commit 8bad369. *Spot-check: blame confirmed.*
+  3. **App shell layout.** [layout.component.scss:1-18](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/app/core/layout/layout.component.scss#L1). Commits 699b806 and 8bad369.
      - 8bad369 changed `min-height: 100vh` to `height: 100vh; overflow: hidden;`, and added `.main-area` as a flex column and `.content { flex: 1; overflow-y: auto }`.
-  4. **Auth split-panel layout and visuals.** [login.component.scss](src/frontend/src/app/auth/login/login.component.scss) (243 lines, all yours) and [register.component.scss](src/frontend/src/app/auth/register/register.component.scss) (241 lines). Commit 8bad369; both files were empty before.
+  4. **Auth split-panel layout and visuals.** [login.component.scss](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/app/auth/login/login.component.scss) (243 lines, all yours) and [register.component.scss](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/app/auth/register/register.component.scss) (241 lines). Commit 8bad369; both files were empty before.
      - Snippet: `.auth-root { min-height: 100vh; display: flex; }`, `.auth-left { background: linear-gradient(135deg, #FFA07A 0%, #FF8F60 100%); }`, `.bubble { border-radius: 50%; backdrop-filter: blur(4px); }`, `.auth-form-wrap { max-width: 380px; }`.
      - `@media (max-width: 768px)` at lines 16 and 91 hides the decorative panel on narrow screens.
   5. **Component styling.** 8bad369 touched 12 style files (+1974/−36).
-     - [todos.component.scss](src/frontend/src/app/todos/todos.component.scss) (334 lines), [sidebar.component.scss](src/frontend/src/app/core/sidebar/sidebar.component.scss) (221), [todo-form.component.scss](src/frontend/src/app/todos/todo-form/todo-form.component.scss) (340), [todo-item.component.scss](src/frontend/src/app/todos/todo-item/todo-item.component.scss) (228), plus topbar, confirm-modal, group-form and tag-form.
-     - [todos.component.scss:105-116](src/frontend/src/app/todos/todos.component.scss#L105-L116): `.tag-dropdown { position: absolute; border: 1px solid var(--color-border); border-radius: var(--radius); box-shadow: 0 4px 16px rgba(0,0,0,0.08); z-index: 20; }`.
+     - [todos.component.scss](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/app/todos/todos.component.scss) (334 lines), [sidebar.component.scss](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/app/core/sidebar/sidebar.component.scss) (221), [todo-form.component.scss](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/app/todos/todo-form/todo-form.component.scss) (340), [todo-item.component.scss](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/app/todos/todo-item/todo-item.component.scss) (228), plus topbar, confirm-modal, group-form and tag-form.
+     - [todos.component.scss:105-116](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/app/todos/todos.component.scss#L105-L116): `.tag-dropdown { position: absolute; border: 1px solid var(--color-border); border-radius: var(--radius); box-shadow: 0 4px 16px rgba(0,0,0,0.08); z-index: 20; }`.
      - Hover and transition rules appear throughout, for example `transition: background 0.15s, color 0.15s;`.
 - **Gaps:**
   - **There's no visual verification**: no screenshots, visual tests or design reference, and the commit messages are terse.
@@ -820,21 +820,21 @@
 - **Status:** Done
 - **Verdict:** Partially covered. Overflow handling is applied deliberately across the UI, but it all came in one commit (8bad369). There is no later fix and no visual test.
 - **Evidence:**
-  1. **Todo item text wrapping and a flex-shrink fix.** [todo-item.component.scss:47](src/frontend/src/app/todos/todo-item/todo-item.component.scss#L47), with related rules at lines 57, 65, 104 and 192. Commit 8bad369.
+  1. **Todo item text wrapping and a flex-shrink fix.** [todo-item.component.scss:47](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/app/todos/todo-item/todo-item.component.scss#L47), with related rules at lines 57, 65, 104 and 192. Commit 8bad369.
      - Snippet: `.todo-body { flex: 1; min-width: 0; }`, `.todo-title { word-break: break-word; }`, `.todo-desc { word-break: break-word; }`, `.tag-chip { white-space: nowrap; }`.
      - Long text wraps inside the card, and `min-width: 0` stops the flex child from pushing the row wider.
      - *Spot-check: blame on lines 47, 57 and 65 confirmed 8bad369 by orchestrator.*
-  2. **Sidebar name truncation, plus a scrolling sidebar.** [sidebar.component.scss:183-188](src/frontend/src/app/core/sidebar/sidebar.component.scss#L183-L188). Commit 8bad369.
+  2. **Sidebar name truncation, plus a scrolling sidebar.** [sidebar.component.scss:183-188](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/app/core/sidebar/sidebar.component.scss#L183-L188). Commit 8bad369.
      - Snippet: `.item-name { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }`.
      - Line 206 has `.inline-input { min-width: 0 }`, and line 9 has `overflow-y: auto`.
      - *Spot-check: blame on lines 183–188 confirmed.*
-  3. **App shell scroll containment.** [layout.component.scss:1-18](src/frontend/src/app/core/layout/layout.component.scss#L1). Commits 699b806 (grid) and 8bad369 (overflow).
+  3. **App shell scroll containment.** [layout.component.scss:1-18](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/app/core/layout/layout.component.scss#L1). Commits 699b806 (grid) and 8bad369 (overflow).
      - Snippet: `.app-container { display: grid; grid-template-columns: 240px 1fr; height: 100vh; overflow: hidden; }`, `.main-area { ... overflow: hidden; }`, `.content { flex: 1; overflow-y: auto; }`.
      - Only the content area scrolls, so the shell stays fixed when there are many todos.
   4. **Drawer and topbar.** Commit 8bad369.
-     - [todo-form.component.scss:73](src/frontend/src/app/todos/todo-form/todo-form.component.scss#L73): `.drawer-form { overflow-y: auto; flex: 1 }` inside a `height: 100vh` drawer.
-     - [topbar.component.scss:9](src/frontend/src/app/core/topbar/topbar.component.scss#L9): `position: sticky; top: 0; flex-shrink: 0`.
-  5. **Auth pages: `overflow: hidden` with `min-height: 100vh`.** [login.component.scss:11](src/frontend/src/app/auth/login/login.component.scss#L11). Commit 8bad369. Weak, because it is decorative clipping.
+     - [todo-form.component.scss:73](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/app/todos/todo-form/todo-form.component.scss#L73): `.drawer-form { overflow-y: auto; flex: 1 }` inside a `height: 100vh` drawer.
+     - [topbar.component.scss:9](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/app/core/topbar/topbar.component.scss#L9): `position: sticky; top: 0; flex-shrink: 0`.
+  5. **Auth pages: `overflow: hidden` with `min-height: 100vh`.** [login.component.scss:11](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/app/auth/login/login.component.scss#L11). Commit 8bad369. Weak, because it is decorative clipping.
 - **Gaps:**
   - Everything is in 8bad369. `git log -G"overflow|ellipsis|min-width: 0|word-break"` returns only that commit, so no later fix to a broken layout exists.
   - Todo titles have no ellipsis or line-clamp. There is no `overflow-wrap`, no `max-width` on chips, and no `[title]` tooltip on truncated text.
@@ -860,21 +860,21 @@
 - **Status:** Done
 - **Verdict:** Partially covered. The box model is applied throughout. Margin collapsing is avoided only implicitly, with no explicit fix.
 - **Evidence:**
-  1. **Global box-model reset and body margin reset.** [styles.scss:33-43](src/frontend/src/styles.scss#L33-L43). Commits 699b806 and 8bad369.
+  1. **Global box-model reset and body margin reset.** [styles.scss:33-43](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/styles.scss#L33-L43). Commits 699b806 and 8bad369.
      - Snippet: `* { box-sizing: border-box; }` and `body { ... margin: 0; ... }`.
      - Dimensions include padding and border, and the browser's default 8px body margin is removed.
      - *Spot-check: blame confirmed 699b806 for `box-sizing` and `margin: 0`, and 8bad369 for the font and colour lines, by orchestrator.*
-  2. **Grid and flex layouts with fixed dimensions.** [layout.component.scss:1-7](src/frontend/src/app/core/layout/layout.component.scss#L1-L7). Commits 699b806 and 8bad369.
+  2. **Grid and flex layouts with fixed dimensions.** [layout.component.scss:1-7](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/app/core/layout/layout.component.scss#L1-L7). Commits 699b806 and 8bad369.
      - Snippet: `.app-container { display: grid; grid-template-columns: 240px 1fr; height: 100vh; overflow: hidden; }` and `.main-area { display: flex; flex-direction: column; ... }`.
      - Margins never collapse inside grid or flex containers, and `overflow: hidden` creates a new block formatting context (BFC), which also stops collapsing.
      - *Spot-check: blame confirmed.*
   3. **Zero top margins with bottom-only spacing on headings and paragraphs.** Commits 8bad369 and 699b806.
-     - [login.component.scss:65-79](src/frontend/src/app/auth/login/login.component.scss#L65-L79): `.auth-brand { margin: 0 0 8px; }` and `.auth-brand-sub { margin: 0; }`.
-     - [confirm-modal.component.scss:32-45](src/frontend/src/app/shared/components/confirm-modal/confirm-modal.component.scss#L32-L45).
-     - [todos.component.scss:324-331](src/frontend/src/app/todos/todos.component.scss#L324-L331): `.empty-title { margin: 0 0 6px; }` and `.empty-sub { margin: 0; }`.
+     - [login.component.scss:65-79](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/app/auth/login/login.component.scss#L65-L79): `.auth-brand { margin: 0 0 8px; }` and `.auth-brand-sub { margin: 0; }`.
+     - [confirm-modal.component.scss:32-45](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/app/shared/components/confirm-modal/confirm-modal.component.scss#L32-L45).
+     - [todos.component.scss:324-331](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/app/todos/todos.component.scss#L324-L331): `.empty-title { margin: 0 0 6px; }` and `.empty-sub { margin: 0; }`.
      - This is the standard way to stop adjacent block margins stacking up.
   4. **`gap` used instead of sibling margins** in sidebar, todo-form, todos and todo-item (8–9 uses each), and in the auth pages, topbar and modals. Commits 699b806 and 8bad369. Weak, because the individual lines were not quoted or blamed.
-  5. **`box-sizing: border-box` on form inputs.** [group-form.component.scss:26](src/frontend/src/app/shared/components/group-form/group-form.component.scss#L26) and `tag-form.component.scss:26`. Weak, because it duplicates the global reset.
+  5. **`box-sizing: border-box` on form inputs.** [group-form.component.scss:26](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/app/shared/components/group-form/group-form.component.scss#L26) and `tag-form.component.scss:26`. Weak, because it duplicates the global reset.
 - **Gaps:**
   - **There is no explicit margin-collapsing fix.** `git log -G"margin|flow-root|gap:" -- '*.scss'` returns only the two initial UI commits, there is no `display: flow-root`, and no commit message mentions margins or spacing.
   - Collapsing is avoided implicitly through flex/grid, resets and bottom-only margins.
@@ -898,13 +898,13 @@
 - **Verdict:** Partially covered. The conventions and the refactor of existing tests are well supported. No coverage report review was found.
 - **Evidence:**
   1. **Backend suite written to one consistent convention.** Commits 2003af9 and 6938151 (22 files, about 1,964 lines).
-     - [GetToDoGroupsQueryHandlerTests.cs](tests/Application.UnitTests/Groups/Queries/GetToDoGroupsQueryHandlerTests.cs) (185 of 185 lines yours) and [RegisterCommandValidatorTests.cs](tests/Application.UnitTests/Auth/Validators/RegisterCommandValidatorTests.cs).
+     - [GetToDoGroupsQueryHandlerTests.cs](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/tests/Application.UnitTests/Groups/Queries/GetToDoGroupsQueryHandlerTests.cs) (185 of 185 lines yours) and [RegisterCommandValidatorTests.cs](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/tests/Application.UnitTests/Auth/Validators/RegisterCommandValidatorTests.cs).
      - Test names follow `Handle_Should_X_When_Y` / `Should_X_When_Y`, for example `Handle_Should_ReturnFirstPage_WhenPageNumberIs1` and `Should_HaveError_WhenEmailExceedsMaxLength`.
      - Each test uses `// Arrange / Act / Assert` and checks one behaviour.
      - The test folders mirror the production layout: `Auth|Groups|Tags|Todos` × `Commands|Queries|Validators`.
      - xUnit builds a fresh class instance per test, so each test gets new mocks (isolation).
      - Validators are tested with FluentValidation's `TestValidate` and `ShouldHaveValidationErrorFor`.
-  2. **Existing tests refactored to the accepted patterns.** Commit 220c2e0 ("fix todo tests"), on [UpdateToDoItemCommandHandlerTests.cs](tests/Application.UnitTests/Todos/Commands/UpdateToDoItemCommandHandlerTests.cs).
+  2. **Existing tests refactored to the accepted patterns.** Commit 220c2e0 ("fix todo tests"), on [UpdateToDoItemCommandHandlerTests.cs](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/tests/Application.UnitTests/Todos/Commands/UpdateToDoItemCommandHandlerTests.cs).
      - The test `Handle_Should_UpdateEntityAndReturnSuccess_WhenTodoExists` was renamed to `..._ReturnDto_...`.
      - The weak assertion `result.Value.Should().Be(todoId)` was replaced with per-field DTO checks (`result.Value.Id.Should().Be(todoId)`, plus Title and Tags).
      - The mock setup was simplified to `new List<ToDoItem> { existingTodo }.BuildMockDbSet()`.
@@ -912,7 +912,7 @@
      - Earlier, 4c65e6b edited 6 existing todo test files.
      - *Spot-check: the 220c2e0 diff for the rename, the assertion change and the file rename was confirmed by orchestrator.*
   3. **Frontend specs following Angular `TestBed` conventions.** Commit 8bad369 (13 spec files, about 1,700 lines).
-     - [auth.service.spec.ts](src/frontend/src/app/auth/auth.service.spec.ts): `TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([]), { provide: ConfigService, useValue: mockConfigService() }] })`.
+     - [auth.service.spec.ts](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/app/auth/auth.service.spec.ts): `TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([]), { provide: ConfigService, useValue: mockConfigService() }] })`.
      - Each test cleans up with `afterEach(() => httpMock.verify())`, and tests are grouped by behaviour in nested `describe` blocks.
   4. **A written test-convention document.** `.claude/commands/write-feature-tests.md` (175 lines), added in 699b806 and deleted in 8bad369.
      - It sets rules such as "Mirror the feature folder structure", "File naming: {HandlerName}Tests.cs" and the library table.
@@ -942,22 +942,22 @@
 - **Status:** Done
 - **Verdict:** Partially covered. Grouping, per-test setup, `[Theory]` and `describe`/`beforeEach` are well covered. The helpers are copied into each file instead of being shared, which goes against "without duplication".
 - **Evidence:**
-  1. **xUnit constructor setup and private builder helpers.** [GetToDoGroupsQueryHandlerTests.cs:16-44](tests/Application.UnitTests/Groups/Queries/GetToDoGroupsQueryHandlerTests.cs#L16-L44) (6938151). The same pattern is in [GetTagsQueryHandlerTests.cs:16-44](tests/Application.UnitTests/Tags/Queries/GetTagsQueryHandlerTests.cs#L16-L44) (6938151) and [GetToDoItemsQueryHandlerTests.cs:17-45](tests/Application.UnitTests/Todos/Queries/GetToDoItemsQueryHandlerTests.cs#L17-L45) (220c2e0).
+  1. **xUnit constructor setup and private builder helpers.** [GetToDoGroupsQueryHandlerTests.cs:16-44](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/tests/Application.UnitTests/Groups/Queries/GetToDoGroupsQueryHandlerTests.cs#L16-L44) (6938151). The same pattern is in [GetTagsQueryHandlerTests.cs:16-44](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/tests/Application.UnitTests/Tags/Queries/GetTagsQueryHandlerTests.cs#L16-L44) (6938151) and [GetToDoItemsQueryHandlerTests.cs:17-45](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/tests/Application.UnitTests/Todos/Queries/GetToDoItemsQueryHandlerTests.cs#L17-L45) (220c2e0).
      - Snippet: the constructor does `_contextMock = new Mock<IApplicationDbContext>(); _handler = new GetToDoGroupsQueryHandler(_contextMock.Object);`. Helpers: `private void SetupMockDb(List<ToDoGroup> groups) { var dbSetMock = groups.BuildMockDbSet(); _contextMock.Setup(x => x.Set<ToDoGroup>()).Returns(dbSetMock.Object); }` and `private static List<ToDoGroup> BuildGroups(int count, Guid? userId = null)`.
      - Each class reuses these in 7–8 tests.
      - *Spot-check: blame on lines 16–26 confirmed 6938151 by orchestrator.*
-  2. **Shared fixture state built in the constructor.** [LoginCommandHandlerTests.cs:15-44](tests/Application.UnitTests/Auth/Commands/LoginCommandHandlerTests.cs#L15-L44) (6938151).
+  2. **Shared fixture state built in the constructor.** [LoginCommandHandlerTests.cs:15-44](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/tests/Application.UnitTests/Auth/Commands/LoginCommandHandlerTests.cs#L15-L44) (6938151).
      - The constructor builds `_existingUser`, stubs `_configurationMock.Setup(x => x["Jwt:ExpirationInDays"]).Returns("7")` and the token provider, then builds the handler.
      - The same pattern appears in the other Auth tests and in the command handler tests.
-  3. **`[Theory]` + `[InlineData]`, with test classes grouped by feature.** [LoginCommandValidatorTests.cs:21-47](tests/Application.UnitTests/Auth/Validators/LoginCommandValidatorTests.cs#L21-L47) (6938151).
+  3. **`[Theory]` + `[InlineData]`, with test classes grouped by feature.** [LoginCommandValidatorTests.cs:21-47](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/tests/Application.UnitTests/Auth/Validators/LoginCommandValidatorTests.cs#L21-L47) (6938151).
      - Snippet: `[Theory] [InlineData("")] [InlineData(" ")] [InlineData(null)] public void Should_HaveError_WhenEmailIsNullOrEmpty(string? email)`.
      - The same is used in the AddTag, GetTags, Register and GetToDoItems validator tests.
      - The namespaces mirror the CQRS layout, for example `Application.UnitTests.Groups.Queries`.
   4. **Frontend `describe` nesting and mock factories.** Commit 8bad369.
-     - [todos.component.spec.ts:15-60](src/frontend/src/app/todos/todos.component.spec.ts#L15-L60): `makeTodosServiceMock()`, `makeGroupServiceMock()`, `makeTagServiceMock()` and `async createComponent()` with `TestBed` providers.
-     - [login.component.spec.ts:9-29](src/frontend/src/app/auth/login/login.component.spec.ts#L9-L29) nests `describe('form validation' | 'submit()' | 'showPassword signal')`.
-     - [todo-item.component.spec.ts](src/frontend/src/app/todos/todo-item/todo-item.component.spec.ts) has five nested `describe` blocks.
-  5. **Service specs set up `TestBed` and an HTTP mock before each test and verify it after.** [group.service.spec.ts:23-41](src/frontend/src/app/shared/services/group.service.spec.ts#L23-L41) and `tag.service.spec.ts:23-41` (8bad369).
+     - [todos.component.spec.ts:15-60](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/app/todos/todos.component.spec.ts#L15-L60): `makeTodosServiceMock()`, `makeGroupServiceMock()`, `makeTagServiceMock()` and `async createComponent()` with `TestBed` providers.
+     - [login.component.spec.ts:9-29](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/app/auth/login/login.component.spec.ts#L9-L29) nests `describe('form validation' | 'submit()' | 'showPassword signal')`.
+     - [todo-item.component.spec.ts](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/app/todos/todo-item/todo-item.component.spec.ts) has five nested `describe` blocks.
+  5. **Service specs set up `TestBed` and an HTTP mock before each test and verify it after.** [group.service.spec.ts:23-41](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/app/shared/services/group.service.spec.ts#L23-L41) and `tag.service.spec.ts:23-41` (8bad369).
      - `TestBed` is configured in `beforeEach`, and `afterEach(() => httpMock.verify())` checks no requests are left over. There is one `describe` per method.
 - **Gaps:**
   - xUnit's shared-setup features are not used: no `IClassFixture`, `ICollectionFixture`, `IDisposable`, `[MemberData]` or `[ClassData]`.
@@ -987,27 +987,27 @@
 - **Verdict:** Covered. All six assertion categories are present, and the existing assertions were improved in 220c2e0. Test results: backend 148 passed / 1 failed, frontend 154 passed / 1 failed. Both failures are stale expectations, and both show the assertions catching a change in behaviour.
 - **Evidence:**
   1. **Negative and edge-case validator assertions.** Commits 2003af9, 220c2e0 and 6938151.
-     - [GetToDoItemsQueryValidatorTests.cs:69-79](tests/Application.UnitTests/Todos/Validators/GetToDoItemsQueryValidatorTests.cs#L69-L79): `PageSize: 101` is checked with `.WithErrorMessage("Page size must not exceed 100.")`.
-     - [AddToDoItemCommandValidatorTests.cs:60-77](tests/Application.UnitTests/Todos/Validators/AddToDoItemCommandValidatorTests.cs#L60-L77): `new string('A', 101)` is checked against "Title must not exceed 100 characters". The same file also covers null or whitespace titles and a past due date.
-     - [AddTagCommandValidatorTests.cs:45-52](tests/Application.UnitTests/Tags/Validators/AddTagCommandValidatorTests.cs#L45-L52): `new string('A', 21)` is checked against "Name must not exceed 20 characters".
+     - [GetToDoItemsQueryValidatorTests.cs:69-79](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/tests/Application.UnitTests/Todos/Validators/GetToDoItemsQueryValidatorTests.cs#L69-L79): `PageSize: 101` is checked with `.WithErrorMessage("Page size must not exceed 100.")`.
+     - [AddToDoItemCommandValidatorTests.cs:60-77](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/tests/Application.UnitTests/Todos/Validators/AddToDoItemCommandValidatorTests.cs#L60-L77): `new string('A', 101)` is checked against "Title must not exceed 100 characters". The same file also covers null or whitespace titles and a past due date.
+     - [AddTagCommandValidatorTests.cs:45-52](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/tests/Application.UnitTests/Tags/Validators/AddTagCommandValidatorTests.cs#L45-L52): `new string('A', 21)` is checked against "Name must not exceed 20 characters".
      - *Spot-check: the line 79 message was confirmed by orchestrator.*
-  2. **Error-condition and negative interaction assertions.** [RefreshTokenCommandHandlerTests.cs:48-51](tests/Application.UnitTests/Auth/Commands/RefreshTokenCommandHandlerTests.cs#L48-L51). Commit 6938151.
+  2. **Error-condition and negative interaction assertions.** [RefreshTokenCommandHandlerTests.cs:48-51](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/tests/Application.UnitTests/Auth/Commands/RefreshTokenCommandHandlerTests.cs#L48-L51). Commit 6938151.
      - Snippet: `result.IsFailure.Should().BeTrue(); result.Error!.Type.Should().Be(ErrorType.Unauthorized); _contextMock.Verify(x => x.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);`
      - The tests at lines 42–159 cover a null, empty, missing, revoked and expired token, plus a state-change check that the old token is revoked.
      - *Spot-check: the `Times.Never` assertion at line 51 was confirmed.*
-  3. **Existing test assertions improved.** [UpdateToDoItemCommandHandlerTests.cs](tests/Application.UnitTests/Todos/Commands/UpdateToDoItemCommandHandlerTests.cs). Commit 220c2e0.
+  3. **Existing test assertions improved.** [UpdateToDoItemCommandHandlerTests.cs](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/tests/Application.UnitTests/Todos/Commands/UpdateToDoItemCommandHandlerTests.cs). Commit 220c2e0.
      - `result.Value.Should().Be(todoId)` was replaced with per-field checks on the returned DTO (`Id`, `Title`, `Description`, `Status`, `DueDate`, `ToDoGroupId`, and `Tags.Should().BeEmpty()`).
      - The commit also added `Should_HaveError_WhenTagIdsContainsEmptyGuid`, using `ShouldHaveValidationErrorFor("TagIds[0]")`.
-  4. **Collection and edge assertions for paging and sorting.** [GetToDoItemsQueryHandlerTests.cs](tests/Application.UnitTests/Todos/Queries/GetToDoItemsQueryHandlerTests.cs). Commit 220c2e0.
+  4. **Collection and edge assertions for paging and sorting.** [GetToDoItemsQueryHandlerTests.cs](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/tests/Application.UnitTests/Todos/Queries/GetToDoItemsQueryHandlerTests.cs). Commit 220c2e0.
      - Page beyond range (lines 83–97): `Items.Should().BeEmpty(); TotalCount.Should().Be(5);`.
-     - Sort order at [line 193](tests/Application.UnitTests/Todos/Queries/GetToDoItemsQueryHandlerTests.cs#L193): `Items.Select(i => i.Title).Should().BeInAscendingOrder()`.
+     - Sort order at [line 193](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/tests/Application.UnitTests/Todos/Queries/GetToDoItemsQueryHandlerTests.cs#L193): `Items.Select(i => i.Title).Should().BeInAscendingOrder()`.
   5. **Frontend error, negative and edge assertions.** Commit 8bad369.
-     - [auth.interceptor.spec.ts:96-118](src/frontend/src/app/auth/auth.interceptor.spec.ts#L96-L118): a 500 response is checked with `expect(authMock.refresh).not.toHaveBeenCalled(); expect(errorReceived?.status).toBe(500)`.
-     - [utils.spec.ts:14-27](src/frontend/src/app/shared/utils.spec.ts#L14-L27): `expect(decodeJwtPayload('onlyone')).toBeNull()`.
-     - [todo-form.component.spec.ts:152-166](src/frontend/src/app/todos/todo-form/todo-form.component.spec.ts#L152-L166): an empty title is checked with `.not.toHaveBeenCalled()`, and a valid title with `toHaveBeenCalledWith(expect.objectContaining({...}))`.
+     - [auth.interceptor.spec.ts:96-118](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/app/auth/auth.interceptor.spec.ts#L96-L118): a 500 response is checked with `expect(authMock.refresh).not.toHaveBeenCalled(); expect(errorReceived?.status).toBe(500)`.
+     - [utils.spec.ts:14-27](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/app/shared/utils.spec.ts#L14-L27): `expect(decodeJwtPayload('onlyone')).toBeNull()`.
+     - [todo-form.component.spec.ts:152-166](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/app/todos/todo-form/todo-form.component.spec.ts#L152-L166): an empty title is checked with `.not.toHaveBeenCalled()`, and a valid title with `toHaveBeenCalledWith(expect.objectContaining({...}))`.
   - **Test results** (outcome 3):
     - **Backend:** 148 passed, 1 failed. The failure is `UpdateToDoItemCommandValidatorTests.cs:81`, stale since 8bad369 made `ToDoGroupId` nullable.
-    - **Frontend:** `ng test` run by two workers gave 154 passed, 1 failed (13 of 14 files pass). The failure is [todos.service.spec.ts:81](src/frontend/src/app/todos/todos.service.spec.ts#L81), which expects param `tagId` but gets `null`.
+    - **Frontend:** `ng test` run by two workers gave 154 passed, 1 failed (13 of 14 files pass). The failure is [todos.service.spec.ts:81](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/app/todos/todos.service.spec.ts#L81), which expects param `tagId` but gets `null`.
     - *Orchestrator root cause: the 3b9d81c "fix filter bug" changed `params.set('tagId', …)` to `params.set('TagIds', …)` in `todos.service.ts:30`, but the spec (8bad369) wasn't updated. This is a stale test, not a bug.*
 - **Gaps:**
   - Neither suite is fully green: 2 stale tests across 303.
@@ -1028,21 +1028,21 @@
 - **Status:** Done
 - **Verdict:** Partially covered. The test cases use varied dummy data with local builders. Shared fixtures are missing, and no documentation of the covered scenarios exists.
 - **Evidence:**
-  1. **Per-class dummy-data builders covering many scenarios.** [GetToDoGroupsQueryHandlerTests.cs:27-43](tests/Application.UnitTests/Groups/Queries/GetToDoGroupsQueryHandlerTests.cs#L27-L43). Commit 6938151.
+  1. **Per-class dummy-data builders covering many scenarios.** [GetToDoGroupsQueryHandlerTests.cs:27-43](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/tests/Application.UnitTests/Groups/Queries/GetToDoGroupsQueryHandlerTests.cs#L27-L43). Commit 6938151.
      - Snippet: `BuildGroups(int count, Guid? userId = null) { for (int i = 1; i <= count; i++) groups.Add(new ToDoGroup { Name = $"Group {i:D2}", UserId = userId ?? Guid.NewGuid(), UpdatedAt = DateTime.UtcNow.AddMinutes(-i) }); }`
-     - Other users' data mixed in to test user scoping, at [lines 101-117](tests/Application.UnitTests/Groups/Queries/GetToDoGroupsQueryHandlerTests.cs#L101-L117): `groups.AddRange(BuildGroups(5)); // groups belonging to other users`, with the result checked as `TotalCount.Should().Be(3)`.
+     - Other users' data mixed in to test user scoping, at [lines 101-117](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/tests/Application.UnitTests/Groups/Queries/GetToDoGroupsQueryHandlerTests.cs#L101-L117): `groups.AddRange(BuildGroups(5)); // groups belonging to other users`, with the result checked as `TotalCount.Should().Be(3)`.
      - A page beyond the end of the data at lines 84–97.
-     - [GetToDoItemsQueryHandlerTests.cs:23-44](tests/Application.UnitTests/Todos/Queries/GetToDoItemsQueryHandlerTests.cs#L23-L44) has `BuildItems(count, groupId, status)` (220c2e0).
+     - [GetToDoItemsQueryHandlerTests.cs:23-44](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/tests/Application.UnitTests/Todos/Queries/GetToDoItemsQueryHandlerTests.cs#L23-L44) has `BuildItems(count, groupId, status)` (220c2e0).
      - *Spot-check: blame on lines 101–108 confirmed 6938151 by orchestrator.*
   2. **Edge-case input values.** Commits 6938151 and 220c2e0.
-     - `[Theory][InlineData("")][InlineData(" ")][InlineData(null)]` in [LoginCommandValidatorTests.cs:22-24](tests/Application.UnitTests/Auth/Validators/LoginCommandValidatorTests.cs#L22-L24).
-     - Boundary lengths `new string('A', 51)` and `('A', 50)` in [AddToDoGroupCommandValidatorTests.cs:45](tests/Application.UnitTests/Groups/Validators/AddToDoGroupCommandValidatorTests.cs#L45).
-     - An email of 101 characters, `new string('a', 95) + "@b.com"`, in [RegisterCommandValidatorTests.cs:38-39](tests/Application.UnitTests/Auth/Validators/RegisterCommandValidatorTests.cs#L38-L39).
-     - Page numbers `[InlineData(0)][InlineData(-1)]` in [GetToDoGroupsQueryValidatorTests.cs:25-26](tests/Application.UnitTests/Groups/Validators/GetToDoGroupsQueryValidatorTests.cs#L25-L26).
-  3. **A shared user fixture.** [LoginCommandHandlerTests.cs:22](tests/Application.UnitTests/Auth/Commands/LoginCommandHandlerTests.cs#L22). Commit 6938151. `_existingUser` is built once in the constructor and reused through `new List<User> { _existingUser }.BuildMockDbSet()`.
+     - `[Theory][InlineData("")][InlineData(" ")][InlineData(null)]` in [LoginCommandValidatorTests.cs:22-24](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/tests/Application.UnitTests/Auth/Validators/LoginCommandValidatorTests.cs#L22-L24).
+     - Boundary lengths `new string('A', 51)` and `('A', 50)` in [AddToDoGroupCommandValidatorTests.cs:45](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/tests/Application.UnitTests/Groups/Validators/AddToDoGroupCommandValidatorTests.cs#L45).
+     - An email of 101 characters, `new string('a', 95) + "@b.com"`, in [RegisterCommandValidatorTests.cs:38-39](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/tests/Application.UnitTests/Auth/Validators/RegisterCommandValidatorTests.cs#L38-L39).
+     - Page numbers `[InlineData(0)][InlineData(-1)]` in [GetToDoGroupsQueryValidatorTests.cs:25-26](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/tests/Application.UnitTests/Groups/Validators/GetToDoGroupsQueryValidatorTests.cs#L25-L26).
+  3. **A shared user fixture.** [LoginCommandHandlerTests.cs:22](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/tests/Application.UnitTests/Auth/Commands/LoginCommandHandlerTests.cs#L22). Commit 6938151. `_existingUser` is built once in the constructor and reused through `new List<User> { _existingUser }.BuildMockDbSet()`.
   4. **Frontend dummy data and fake JWTs.** Commit 8bad369.
-     - [group.service.spec.ts:16-23](src/frontend/src/app/shared/services/group.service.spec.ts#L16-L23): `makePaginatedList<T>()`, `groupA = { id: 'g-1', name: 'Work' }` and `groupB = { name: 'Personal' }`.
-     - [utils.spec.ts:4](src/frontend/src/app/shared/utils.spec.ts#L4) builds a fake JWT: `` `header.${btoa(JSON.stringify(payload))}.signature` ``. Line 25 uses `btoa('not-json-at-all')` for a malformed token.
+     - [group.service.spec.ts:16-23](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/app/shared/services/group.service.spec.ts#L16-L23): `makePaginatedList<T>()`, `groupA = { id: 'g-1', name: 'Work' }` and `groupB = { name: 'Personal' }`.
+     - [utils.spec.ts:4](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/app/shared/utils.spec.ts#L4) builds a fake JWT: `` `header.${btoa(JSON.stringify(payload))}.signature` ``. Line 25 uses `btoa('not-json-at-all')` for a malformed token.
   5. **Guide that lists the scenarios to cover.** `.claude/commands/write-feature-tests.md` (699b806, deleted in 8bad369). Weak.
      - It lists success, not-found and tag-fetch paths per handler, and "empty string, whitespace, and null for required strings; boundary values (e.g. 0, -1, 101)".
      - It is an AI prompt file and is no longer in the current tree.
@@ -1066,15 +1066,15 @@
 - **Status:** Done
 - **Verdict:** Partially covered. The business-logic unit tests are strong. The code was designed for testability from the start, so no refactor exists to cite. The suites are not fully green.
 - **Evidence:**
-  1. **RefreshToken handler: 7 scenarios.** [RefreshTokenCommandHandlerTests.cs:42-183](tests/Application.UnitTests/Auth/Commands/RefreshTokenCommandHandlerTests.cs#L42-L183). Commit 6938151.
+  1. **RefreshToken handler: 7 scenarios.** [RefreshTokenCommandHandlerTests.cs:42-183](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/tests/Application.UnitTests/Auth/Commands/RefreshTokenCommandHandlerTests.cs#L42-L183). Commit 6938151.
      - Error cases: the token is `Null` (L42), `Empty` (L55), `NotFound` (L66), `IsRevoked` (L80) or `IsExpired` (L105).
      - Typical flow: `ReturnNewTokens_WhenRefreshTokenIsValid` (L130).
      - Token rotation: `RevokeOldToken_WhenRefreshTokenIsValid` (L159).
      - The handler's dependencies (`IApplicationDbContext`, `ITokenProviderService`, `IConfiguration`) are all mocked.
      - *Spot-check: the 7 test names and line numbers were confirmed by orchestrator.*
-  2. **Register handler.** [RegisterCommandHandlerTests.cs:45-96](tests/Application.UnitTests/Auth/Commands/RegisterCommandHandlerTests.cs#L45-L96). Commit 6938151.
+  2. **Register handler.** [RegisterCommandHandlerTests.cs:45-96](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/tests/Application.UnitTests/Auth/Commands/RegisterCommandHandlerTests.cs#L45-L96). Commit 6938151.
      - Covers success, the password being stored hashed, and a conflict when the email is taken: `result.Error!.Type.Should().Be(ErrorType.Conflict); _contextMock.Verify(x => x.SaveChangesAsync(...), Times.Never)`.
-  3. **GetToDoItems: 8 filter, sort and paging tests.** [GetToDoItemsQueryHandlerTests.cs:47-217](tests/Application.UnitTests/Todos/Queries/GetToDoItemsQueryHandlerTests.cs#L47-L217). Commit 220c2e0.
+  3. **GetToDoItems: 8 filter, sort and paging tests.** [GetToDoItemsQueryHandlerTests.cs:47-217](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/tests/Application.UnitTests/Todos/Queries/GetToDoItemsQueryHandlerTests.cs#L47-L217). Commit 220c2e0.
      - Paging: first page, second page, and a page past the end.
      - Filters: by group, status and tags.
      - Sort by title, and an empty result when nothing matches.
@@ -1083,10 +1083,10 @@
      - It added `ToDoGroupId` to the commands and, in the same commit, updated 6 todo test files, for example adding `Guid.NewGuid());` to the `AddToDoItemCommand` in its test.
      - Commit daf7ca7 did the same with a one-line change.
   5. **Testability built into the design.**
-     - [IApplicationDbContext.cs](src/backend/ToDoList.Application/Common/Interfaces/IApplicationDbContext.cs) was added in 2003af9, together with the test project.
-     - [ITokenProviderService.cs](src/backend/ToDoList.Application/Common/Interfaces/ITokenProviderService.cs) was added in 4c65e6b.
+     - [IApplicationDbContext.cs](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Application/Common/Interfaces/IApplicationDbContext.cs) was added in 2003af9, together with the test project.
+     - [ITokenProviderService.cs](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Application/Common/Interfaces/ITokenProviderService.cs) was added in 4c65e6b.
      - Dependencies are passed in through constructors, so they can be mocked.
-     - On the frontend, [utils.ts](src/frontend/src/app/shared/utils.ts) has a pure `decodeJwtPayload` function (699b806) with 6 tests in `utils.spec.ts`.
+     - On the frontend, [utils.ts](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/app/shared/utils.ts) has a pure `decodeJwtPayload` function (699b806) with 6 tests in `utils.spec.ts`.
      - *Spot-check: the interface add-commits 2003af9 and 4c65e6b were confirmed.*
 - **Test-run status:** backend 148 passed, 1 failed; frontend 154 passed, 1 failed. Both failures are stale expectations (see "Use assertions" above), so **neither suite is fully green**.
 - **Gaps:**
@@ -1112,22 +1112,22 @@
 - **Evidence:**
   1. **Backend Tags slice built end to end to the existing conventions.** Commit 7b45168 (32 files, +352/−127).
      - The folders follow the same layout as Todos and Groups: `Application/Features/Tags/{Commands,Queries,Handlers,Validators,Dtos}`.
-     - [TagsController.cs:11](src/backend/ToDoList.Api/Controllers/TagsController.cs#L11): `public class TagsController : BaseController`. It reuses the shared `[Authorize]`, `GetUserId()` and `ErrorResult` ([lines 23-27](src/backend/ToDoList.Api/Controllers/TagsController.cs#L23-L27)).
-     - [AddTagCommand.cs:7](src/backend/ToDoList.Application/Features/Tags/Commands/AddTagCommand.cs#L7): `record AddTagCommand(string Name, string Colour, Guid UserId) : IRequest<Result<TagDto>>`.
-     - [GetTagsQueryHandler.cs:17-32](src/backend/ToDoList.Application/Features/Tags/Handlers/GetTagsQueryHandler.cs#L17-L32): `.AsNoTracking().Where(t => t.UserId == request.UserId).OrderBy(t => t.Name).Select(...)`, then `PaginatedList.CreateAsync`.
-     - [AddTagCommandValidator.cs:10-19](src/backend/ToDoList.Application/Features/Tags/Validators/AddTagCommandValidator.cs#L10-L19): `.NotEmpty().MaximumLength(20)`.
+     - [TagsController.cs:11](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Api/Controllers/TagsController.cs#L11): `public class TagsController : BaseController`. It reuses the shared `[Authorize]`, `GetUserId()` and `ErrorResult` ([lines 23-27](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Api/Controllers/TagsController.cs#L23-L27)).
+     - [AddTagCommand.cs:7](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Application/Features/Tags/Commands/AddTagCommand.cs#L7): `record AddTagCommand(string Name, string Colour, Guid UserId) : IRequest<Result<TagDto>>`.
+     - [GetTagsQueryHandler.cs:17-32](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Application/Features/Tags/Handlers/GetTagsQueryHandler.cs#L17-L32): `.AsNoTracking().Where(t => t.UserId == request.UserId).OrderBy(t => t.Name).Select(...)`, then `PaginatedList.CreateAsync`.
+     - [AddTagCommandValidator.cs:10-19](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Application/Features/Tags/Validators/AddTagCommandValidator.cs#L10-L19): `.NotEmpty().MaximumLength(20)`.
      - *Spot-check: blame shows all 56 lines of TagsController.cs from 7b45168, confirmed by orchestrator.*
-  2. **New code is picked up automatically.** [DependencyInjection.cs:15-22](src/backend/ToDoList.Application/DependencyInjection.cs#L15-L22) scans the assembly (`AddValidatorsFromAssembly`, `RegisterServicesFromAssembly`). [Program.cs:29-30](src/backend/ToDoList.Api/Program.cs#L29-L30) wires the layers with `AddInfrastructure(...)` and `AddApplicationServices()`, so the new slice needed no manual registration.
+  2. **New code is picked up automatically.** [DependencyInjection.cs:15-22](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Application/DependencyInjection.cs#L15-L22) scans the assembly (`AddValidatorsFromAssembly`, `RegisterServicesFromAssembly`). [Program.cs:29-30](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Api/Program.cs#L29-L30) wires the layers with `AddInfrastructure(...)` and `AddApplicationServices()`, so the new slice needed no manual registration.
   3. **Persistence and domain for tags.** Commit 4c65e6b.
-     - [Tag.cs](src/backend/ToDoList.Domain/Entities/Tag.cs) holds `UserId`, `User` and `List<ToDoItem> ToDoItems`.
-     - [TagConfiguration.cs:7-24](src/backend/ToDoList.Infrastructure/Persistence/Configurations/TagConfiguration.cs#L7-L24) sets `HasMaxLength(20)` and `OnDelete(Restrict)`.
+     - [Tag.cs](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Domain/Entities/Tag.cs) holds `UserId`, `User` and `List<ToDoItem> ToDoItems`.
+     - [TagConfiguration.cs:7-24](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Infrastructure/Persistence/Configurations/TagConfiguration.cs#L7-L24) sets `HasMaxLength(20)` and `OnDelete(Restrict)`.
      - The `AddUsersRefreshTokensTags` migration creates the table, and the max lengths match the validator.
      - *Spot-check: Tag.cs and TagConfiguration.cs were added in 4c65e6b, confirmed.*
   4. **Integrated into the existing Todos feature.** 7b45168 also extended the existing Add, Update, GetById and Get handlers, the validators and `ToDoItemDto` with tags.
   5. **Frontend tag slice.** Commit 699b806.
-     - [tag.service.ts:8-36](src/frontend/src/app/shared/services/tag.service.ts#L8-L36) keeps tags in a private signal exposed read-only (`private _tags = signal<Tag[]>([]); tags = this._tags.asReadonly();`) and updates it with `tap`.
-     - [tag-form.component.ts:13-45](src/frontend/src/app/shared/components/tag-form/tag-form.component.ts#L13-L45) is a standalone component with `inject(TagService)`.
-     - The sidebar uses both ([sidebar.component.ts:17](src/frontend/src/app/core/sidebar/sidebar.component.ts#L17), [:69](src/frontend/src/app/core/sidebar/sidebar.component.ts#L69)).
+     - [tag.service.ts:8-36](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/app/shared/services/tag.service.ts#L8-L36) keeps tags in a private signal exposed read-only (`private _tags = signal<Tag[]>([]); tags = this._tags.asReadonly();`) and updates it with `tap`.
+     - [tag-form.component.ts:13-45](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/app/shared/components/tag-form/tag-form.component.ts#L13-L45) is a standalone component with `inject(TagService)`.
+     - The sidebar uses both ([sidebar.component.ts:17](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/app/core/sidebar/sidebar.component.ts#L17), [:69](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/app/core/sidebar/sidebar.component.ts#L69)).
      - Module structure: 099c835 set up the layered Api, Application, Domain and Infrastructure projects. Weak, because it was checked with `--stat` only.
 - **Gaps:**
   - There are no written requirements, issues or PRs, so the requirements are inferred from commits.
@@ -1148,25 +1148,25 @@
 - **Verdict:** Partially covered. The reuse and the refactor to a consistent structure are well proven, but most reusable pieces have no dedicated tests.
 - **Evidence:**
   1. **Shared form and confirm components, each used in 2 features.**
-     - [group-form.component.ts:17](src/frontend/src/app/shared/components/group-form/group-form.component.ts#L17) and [tag-form.component.ts:21](src/frontend/src/app/shared/components/tag-form/tag-form.component.ts#L21) (699b806) share the binding `visible = model<boolean>(false)`.
-     - [confirm-modal.component.ts:10](src/frontend/src/app/shared/components/confirm-modal/confirm-modal.component.ts#L10) (8bad369): `title = input('Confirm'); message = input('Are you sure?'); confirmed = output(); cancelled = output()`.
+     - [group-form.component.ts:17](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/app/shared/components/group-form/group-form.component.ts#L17) and [tag-form.component.ts:21](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/app/shared/components/tag-form/tag-form.component.ts#L21) (699b806) share the binding `visible = model<boolean>(false)`.
+     - [confirm-modal.component.ts:10](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/app/shared/components/confirm-modal/confirm-modal.component.ts#L10) (8bad369): `title = input('Confirm'); message = input('Are you sure?'); confirmed = output(); cancelled = output()`.
      - Usages:
-       - `<app-group-form>` in [sidebar.component.html:36](src/frontend/src/app/core/sidebar/sidebar.component.html#L36) and [todo-form.component.html:77](src/frontend/src/app/todos/todo-form/todo-form.component.html#L77).
+       - `<app-group-form>` in [sidebar.component.html:36](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/app/core/sidebar/sidebar.component.html#L36) and [todo-form.component.html:77](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/app/todos/todo-form/todo-form.component.html#L77).
        - `<app-tag-form>` in sidebar :90 and todo-form :102.
-       - `<app-confirm-modal>` in sidebar :118 and [todos.component.html:138](src/frontend/src/app/todos/todos.component.html#L138).
+       - `<app-confirm-modal>` in sidebar :118 and [todos.component.html:138](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/app/todos/todos.component.html#L138).
      - *Spot-check: all 6 usages confirmed by grep.*
-  2. **Refactor to a consistent structure with `BaseController.ErrorResult`.** [BaseController.cs:15](src/backend/ToDoList.Api/Controllers/BaseController.cs#L15) (4c65e6b).
+  2. **Refactor to a consistent structure with `BaseController.ErrorResult`.** [BaseController.cs:15](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Api/Controllers/BaseController.cs#L15) (4c65e6b).
      - Commit 7b45168 replaced 16 ad-hoc `BadRequest`/`NotFound(result.Error)` returns with it.
      - There are now 16 call sites across 4 controllers: Auth 3, Tags 3, ToDoGroups 5 and ToDoItems 5.
      - *Spot-check: the 7b45168 diff (16 removed, 16 added) was confirmed earlier.*
-  3. **Generic `PaginatedList<T>.CreateAsync`.** [PaginatedList.cs:24](src/backend/ToDoList.Application/Common/Models/PaginatedList.cs#L24) (2003af9).
-     - Used by 3 query handlers: [GetToDoGroupsQueryHandler.cs:28](src/backend/ToDoList.Application/Features/Groups/Handlers/GetToDoGroupsQueryHandler.cs#L28), [GetTagsQueryHandler.cs:28](src/backend/ToDoList.Application/Features/Tags/Handlers/GetTagsQueryHandler.cs#L28) and [GetToDoItemsQueryHandler.cs:54](src/backend/ToDoList.Application/Features/Todos/Handlers/GetToDoItemsQueryHandler.cs#L54).
+  3. **Generic `PaginatedList<T>.CreateAsync`.** [PaginatedList.cs:24](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Application/Common/Models/PaginatedList.cs#L24) (2003af9).
+     - Used by 3 query handlers: [GetToDoGroupsQueryHandler.cs:28](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Application/Features/Groups/Handlers/GetToDoGroupsQueryHandler.cs#L28), [GetTagsQueryHandler.cs:28](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Application/Features/Tags/Handlers/GetTagsQueryHandler.cs#L28) and [GetToDoItemsQueryHandler.cs:54](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Application/Features/Todos/Handlers/GetToDoItemsQueryHandler.cs#L54).
      - It is tested indirectly by the 3 `Get*QueryHandlerTests`.
-  4. **Generic MediatR behaviours applied to every request.** [DependencyInjection.cs:20-21](src/backend/ToDoList.Application/DependencyInjection.cs#L20-L21) registers `LoggingBehavior<,>` and `ValidationBehavior<,>` (2003af9) for all 4 features.
+  4. **Generic MediatR behaviours applied to every request.** [DependencyInjection.cs:20-21](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Application/DependencyInjection.cs#L20-L21) registers `LoggingBehavior<,>` and `ValidationBehavior<,>` (2003af9) for all 4 features.
      - `ViewStateService` is shared by 4 components.
   5. **Reusable pieces with dedicated tests.**
-     - [click-outside.directive.spec.ts](src/frontend/src/app/shared/directives/click-outside/click-outside.directive.spec.ts#L14) has 3 cases.
-     - [utils.spec.ts](src/frontend/src/app/shared/utils.spec.ts) has 6 cases for `decodeJwtPayload`.
+     - [click-outside.directive.spec.ts](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/app/shared/directives/click-outside/click-outside.directive.spec.ts#L14) has 3 cases.
+     - [utils.spec.ts](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/app/shared/utils.spec.ts) has 6 cases for `decodeJwtPayload`.
      - Both are in 8bad369 and are in the passing part of the frontend run. Weak for reuse: each has only one non-test caller.
 - **Gaps:**
   - **No dedicated specs** for group-form, tag-form, confirm-modal, `PaginatedList`, `BaseController.ErrorResult`, `LoggingBehavior` or `ValidationBehavior`. *Confirmed with `git ls-files`.*
@@ -1188,11 +1188,11 @@
 - **Verdict:** Covered, shown through one feature end to end: authentication (4c65e6b), tested in 6938151. The requirements are inferred, because no written acceptance criteria exist.
 - **Evidence:**
   1. **Functional requirements: register, login, refresh and logout.** Commit 4c65e6b.
-     - [RegisterCommandHandler.cs:28-68](src/backend/ToDoList.Application/Features/Auth/Handlers/RegisterCommandHandler.cs#L28-L68), [LoginCommandHandler.cs:27-60](src/backend/ToDoList.Application/Features/Auth/Handlers/LoginCommandHandler.cs#L27-L60), [RefreshTokenCommandHandler.cs:28-70](src/backend/ToDoList.Application/Features/Auth/Handlers/RefreshTokenCommandHandler.cs#L28-L70) and [AuthController.cs:20-70](src/backend/ToDoList.Api/Controllers/AuthController.cs#L20-L70).
+     - [RegisterCommandHandler.cs:28-68](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Application/Features/Auth/Handlers/RegisterCommandHandler.cs#L28-L68), [LoginCommandHandler.cs:27-60](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Application/Features/Auth/Handlers/LoginCommandHandler.cs#L27-L60), [RefreshTokenCommandHandler.cs:28-70](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Application/Features/Auth/Handlers/RefreshTokenCommandHandler.cs#L28-L70) and [AuthController.cs:20-70](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Api/Controllers/AuthController.cs#L20-L70).
      - Refresh rotates the token: `refreshToken.RevokedAt = DateTime.UtcNow;` and then a new `RefreshToken` is added.
   2. **Validation and business rules.**
-     - Password policy in [RegisterCommandValidator.cs:10-20](src/backend/ToDoList.Application/Features/Auth/Validators/RegisterCommandValidator.cs#L10-L20) (min 8, upper, lower, digit; email at most 100 characters).
-     - Unique email in [RegisterCommandHandler.cs:33-36](src/backend/ToDoList.Application/Features/Auth/Handlers/RegisterCommandHandler.cs#L33-L36): `Error.Conflict("Auth.EmailAlreadyTaken", ...)`.
+     - Password policy in [RegisterCommandValidator.cs:10-20](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Application/Features/Auth/Validators/RegisterCommandValidator.cs#L10-L20) (min 8, upper, lower, digit; email at most 100 characters).
+     - Unique email in [RegisterCommandHandler.cs:33-36](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Application/Features/Auth/Handlers/RegisterCommandHandler.cs#L33-L36): `Error.Conflict("Auth.EmailAlreadyTaken", ...)`.
      - Violations go through the existing `ValidationBehaviour` and `GlobalExceptionHandler`, which return 400.
      - *Spot-check: blame on lines 33–36 confirmed 4c65e6b and 7b45168 by orchestrator.*
   3. **Error handling and edge cases.**
@@ -1203,8 +1203,8 @@
      - A failed refresh clears the refresh cookie.
   4. **Non-functional requirements.**
      - **Security:** BCrypt password hashing, and a refresh token from a 64-byte `RandomNumberGenerator` in an `HttpOnly`, `Secure` cookie. JWT validation uses `ValidateLifetime` and `ClockSkew = Zero`.
-     - **Abuse protection:** `[EnableRateLimiting("auth")]` with `AddFixedWindowLimiter` ([Program.cs:49-58](src/backend/ToDoList.Api/Program.cs#L49-L58)), configured as 10 requests per 10 minutes.
-     - **Token lifetimes:** a 30-minute access token and a 7-day refresh token, read from config ([appsettings.json:31-32](src/backend/ToDoList.Api/appsettings.json#L31-L32)).
+     - **Abuse protection:** `[EnableRateLimiting("auth")]` with `AddFixedWindowLimiter` ([Program.cs:49-58](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Api/Program.cs#L49-L58)), configured as 10 requests per 10 minutes.
+     - **Token lifetimes:** a 30-minute access token and a 7-day refresh token, read from config ([appsettings.json:31-32](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Api/appsettings.json#L31-L32)).
   5. **Tests for the implemented scenarios.** Commit 6938151, in `tests/Application.UnitTests/Auth/`.
      - Refresh: 7 tests (null, empty, missing, revoked and expired tokens, plus new tokens and revoking the old one).
      - Login: 3 tests (valid, user not found, wrong password).
@@ -1232,21 +1232,21 @@
 - **Status:** Done
 - **Verdict:** Covered. The query language is LINQ-to-Entities, which EF Core translates to SQL; the repo has no hand-written SQL.
 - **Evidence:**
-  1. **Query filtering on several conditions and returning only the needed fields.** [GetToDoItemsQueryHandler.cs:18-52](src/backend/ToDoList.Application/Features/Todos/Handlers/GetToDoItemsQueryHandler.cs#L18-L52). Commits 7b45168, daf7ca7 and 220c2e0.
+  1. **Query filtering on several conditions and returning only the needed fields.** [GetToDoItemsQueryHandler.cs:18-52](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Application/Features/Todos/Handlers/GetToDoItemsQueryHandler.cs#L18-L52). Commits 7b45168, daf7ca7 and 220c2e0.
      - Snippet: `query.Where(t => t.ToDoGroupId == ...)` (L21), `query.Where(t => t.Status == ...)` (L24) and `query.Where(t => t.Tags.Any(tag => request.TagIds.Contains(tag.Id)))` (L27).
      - Results are mapped to a DTO at L41–52 (`.Select(t => new ToDoItemDto {...})`) rather than returned as entities.
      - 220c2e0 added the status and tag filters to this existing query, which is "updated data access code".
      - *Spot-check: blame on lines 18–39 was confirmed by orchestrator earlier.*
   2. **Queries limited to the current user's data.** Commits 7b45168, daf7ca7 and de50886.
-     - [GetTagsQueryHandler.cs:19-25](src/backend/ToDoList.Application/Features/Tags/Handlers/GetTagsQueryHandler.cs#L19-L25): `.Where(t => t.UserId == request.UserId).OrderBy(t => t.Name).Select(t => new TagDto {...})`.
-     - [GetToDoGroupsQueryHandler.cs:19](src/backend/ToDoList.Application/Features/Groups/Handlers/GetToDoGroupsQueryHandler.cs#L19): de50886 added `.Where(u => u.UserId == request.UserId)` to the group query originally written in daf7ca7. *Spot-check: the de50886 diff was confirmed.*
+     - [GetTagsQueryHandler.cs:19-25](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Application/Features/Tags/Handlers/GetTagsQueryHandler.cs#L19-L25): `.Where(t => t.UserId == request.UserId).OrderBy(t => t.Name).Select(t => new TagDto {...})`.
+     - [GetToDoGroupsQueryHandler.cs:19](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Application/Features/Groups/Handlers/GetToDoGroupsQueryHandler.cs#L19): de50886 added `.Where(u => u.UserId == request.UserId)` to the group query originally written in daf7ca7. *Spot-check: the de50886 diff was confirmed.*
   3. **Single-record lookups.** Commits 7b45168 and daf7ca7.
-     - [GetToDoItemByIdQueryHandler.cs:18-20](src/backend/ToDoList.Application/Features/Todos/Handlers/GetToDoItemByIdQueryHandler.cs#L18-L20): `.Include(t => t.Tags).FirstOrDefaultAsync(t => t.Id == request.Id)`, which returns NotFound if the record is missing.
-     - [GetToDoGroupByIdQueryHandler.cs:17](src/backend/ToDoList.Application/Features/Groups/Handlers/GetToDoGroupByIdQueryHandler.cs#L17).
+     - [GetToDoItemByIdQueryHandler.cs:18-20](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Application/Features/Todos/Handlers/GetToDoItemByIdQueryHandler.cs#L18-L20): `.Include(t => t.Tags).FirstOrDefaultAsync(t => t.Id == request.Id)`, which returns NotFound if the record is missing.
+     - [GetToDoGroupByIdQueryHandler.cs:17](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Application/Features/Groups/Handlers/GetToDoGroupByIdQueryHandler.cs#L17).
   4. **Unit tests checking filtered results and returned fields.** Commits 220c2e0 and 6938151.
-     - [GetToDoItemsQueryHandlerTests.cs:100-116](tests/Application.UnitTests/Todos/Queries/GetToDoItemsQueryHandlerTests.cs#L100-L116): `Items.Should().AllSatisfy(i => i.ToDoGroupId.Should().Be(targetGroupId))`. The same file also tests the status and tag filters.
-     - [GetToDoGroupsQueryHandlerTests.cs:161-182](tests/Application.UnitTests/Groups/Queries/GetToDoGroupsQueryHandlerTests.cs#L161-L182): `ReturnCorrectDtoFields`.
-     - [GetTagsQueryHandlerTests.cs:159-179](tests/Application.UnitTests/Tags/Queries/GetTagsQueryHandlerTests.cs#L159-L179).
+     - [GetToDoItemsQueryHandlerTests.cs:100-116](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/tests/Application.UnitTests/Todos/Queries/GetToDoItemsQueryHandlerTests.cs#L100-L116): `Items.Should().AllSatisfy(i => i.ToDoGroupId.Should().Be(targetGroupId))`. The same file also tests the status and tag filters.
+     - [GetToDoGroupsQueryHandlerTests.cs:161-182](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/tests/Application.UnitTests/Groups/Queries/GetToDoGroupsQueryHandlerTests.cs#L161-L182): `ReturnCorrectDtoFields`.
+     - [GetTagsQueryHandlerTests.cs:159-179](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/tests/Application.UnitTests/Tags/Queries/GetTagsQueryHandlerTests.cs#L159-L179).
 - **Gaps:**
   - There is no raw SQL, so the "query language" is LINQ only.
   - The tests run against in-memory MockQueryable mocks, which can't show whether EF translates the queries to SQL correctly. This is weak.
@@ -1267,19 +1267,19 @@
 - **Verdict:** Partially covered. Tables and indexes were created and changed in code, and queries were adjusted to match. Nothing records the migrations being applied, and two migrations would fail on databases that already hold data.
 - **Evidence:**
   1. **New tables and unique indexes for authentication and tags.** Commit 4c65e6b.
-     - Migration [AddUsersRefreshTokensTags](src/backend/ToDoList.Infrastructure/Persistence/Migrations/20260513140728_AddUsersRefreshTokensTags.cs#L14) creates `Users`, `RefreshTokens`, `Tags` and the join table `ToDoItemTags`, and adds `ToDoGroups.UserId`.
+     - Migration [AddUsersRefreshTokensTags](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Infrastructure/Persistence/Migrations/20260513140728_AddUsersRefreshTokensTags.cs#L14) creates `Users`, `RefreshTokens`, `Tags` and the join table `ToDoItemTags`, and adds `ToDoGroups.UserId`.
      - Explicit unique indexes:
-       - `IX_Users_Email` comes from [UserConfiguration.cs:24-25](src/backend/ToDoList.Infrastructure/Persistence/Configurations/UserConfiguration.cs#L24-L25) `HasIndex(e => e.Email).IsUnique()`.
-       - `IX_RefreshTokens_Token` comes from [RefreshTokenConfiguration.cs:32-33](src/backend/ToDoList.Infrastructure/Persistence/Configurations/RefreshTokenConfiguration.cs#L32-L33).
-     - Delete behaviour: [TagConfiguration.cs:21-24](src/backend/ToDoList.Infrastructure/Persistence/Configurations/TagConfiguration.cs#L21-L24) and [ToDoGroupConfiguration.cs:23-26](src/backend/ToDoList.Infrastructure/Persistence/Configurations/ToDoGroupConfiguration.cs#L23-L26) set `Restrict` on the user link, and RefreshToken → User is `Cascade`.
+       - `IX_Users_Email` comes from [UserConfiguration.cs:24-25](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Infrastructure/Persistence/Configurations/UserConfiguration.cs#L24-L25) `HasIndex(e => e.Email).IsUnique()`.
+       - `IX_RefreshTokens_Token` comes from [RefreshTokenConfiguration.cs:32-33](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Infrastructure/Persistence/Configurations/RefreshTokenConfiguration.cs#L32-L33).
+     - Delete behaviour: [TagConfiguration.cs:21-24](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Infrastructure/Persistence/Configurations/TagConfiguration.cs#L21-L24) and [ToDoGroupConfiguration.cs:23-26](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Infrastructure/Persistence/Configurations/ToDoGroupConfiguration.cs#L23-L26) set `Restrict` on the user link, and RefreshToken → User is `Cascade`.
      - *Spot-check: blame on the UserConfiguration lines confirmed 4c65e6b by orchestrator.*
   2. **Initial table and performance indexes.** Commits 2003af9 and daf7ca7.
-     - [InitialCreate](src/backend/ToDoList.Infrastructure/Persistence/Migrations/20260505090510_InitialCreate.cs#L14) creates `ToDoItems` plus `IX_ToDoItems_DueDate`, `_Status`, `_Title` and `_UpdatedAt`.
-     - These come from [ToDoItemConfiguration.cs:44-47](src/backend/ToDoList.Infrastructure/Persistence/Configurations/ToDoItemConfiguration.cs#L44-L47): `HasIndex(e => e.Title); HasIndex(e => e.UpdatedAt); HasIndex(e => e.DueDate); HasIndex(e => e.Status);`. The indexed columns are the ones the filter and sort queries use.
-     - [AddToDoGroup](src/backend/ToDoList.Infrastructure/Persistence/Migrations/20260512162511_AddToDoGroup.cs#L14) (daf7ca7) creates `ToDoGroups` and the foreign key from items to groups.
+     - [InitialCreate](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Infrastructure/Persistence/Migrations/20260505090510_InitialCreate.cs#L14) creates `ToDoItems` plus `IX_ToDoItems_DueDate`, `_Status`, `_Title` and `_UpdatedAt`.
+     - These come from [ToDoItemConfiguration.cs:44-47](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Infrastructure/Persistence/Configurations/ToDoItemConfiguration.cs#L44-L47): `HasIndex(e => e.Title); HasIndex(e => e.UpdatedAt); HasIndex(e => e.DueDate); HasIndex(e => e.Status);`. The indexed columns are the ones the filter and sort queries use.
+     - [AddToDoGroup](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Infrastructure/Persistence/Migrations/20260512162511_AddToDoGroup.cs#L14) (daf7ca7) creates `ToDoGroups` and the foreign key from items to groups.
      - *Spot-check: blame on lines 44–47 confirmed 2003af9.*
   3. **Changed column with queries, DTOs and validators updated.** Commit 8bad369.
-     - [MakeToDoGroupIdNullable](src/backend/ToDoList.Infrastructure/Persistence/Migrations/20260517234308_MakeToDoGroupIdNullable.cs#L14) runs `AlterColumn<Guid>("ToDoGroupId", nullable: true)`, driven by `.IsRequired(false)` at [ToDoItemConfiguration.cs:37](src/backend/ToDoList.Infrastructure/Persistence/Configurations/ToDoItemConfiguration.cs#L37).
+     - [MakeToDoGroupIdNullable](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Infrastructure/Persistence/Migrations/20260517234308_MakeToDoGroupIdNullable.cs#L14) runs `AlterColumn<Guid>("ToDoGroupId", nullable: true)`, driven by `.IsRequired(false)` at [ToDoItemConfiguration.cs:37](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Infrastructure/Persistence/Configurations/ToDoItemConfiguration.cs#L37).
      - In the same commit: the Add and Update commands and `ToDoItemDto` changed from `Guid` to `Guid?`, and the `NotEmpty()` rule was removed from `UpdateToDoItemCommandValidator`.
      - *Spot-check: blame on line 37 confirmed 8bad369.*
   4. **Queries adjusted when `UserId` was added to groups.** Commits 4c65e6b and de50886.
@@ -1308,7 +1308,7 @@
 - **Status:** Done
 - **Verdict:** Not found. The only related evidence is the in-memory data builders in the unit tests, which is weak.
 - **Evidence:**
-  1. **Unit-test data builders.** Weak, because they feed mocks rather than a test database. [GetToDoGroupsQueryHandlerTests.cs:28](tests/Application.UnitTests/Groups/Queries/GetToDoGroupsQueryHandlerTests.cs#L28). Commit 6938151, with similar builders for Tags and Todos in 220c2e0.
+  1. **Unit-test data builders.** Weak, because they feed mocks rather than a test database. [GetToDoGroupsQueryHandlerTests.cs:28](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/tests/Application.UnitTests/Groups/Queries/GetToDoGroupsQueryHandlerTests.cs#L28). Commit 6938151, with similar builders for Tags and Todos in 220c2e0.
      - Snippet: `for (int i = 1; i <= count; i++) groups.Add(new ToDoGroup { Name = $"Group {i:D2}", UserId = userId ?? Guid.NewGuid(), UpdatedAt = DateTime.UtcNow.AddMinutes(-i) });`
      - They feed MockQueryable `BuildMockDbSet()` mocks. They are not a seeded database or a data-generation module.
 - **Gaps:**
@@ -1334,22 +1334,22 @@
 - **Status:** Done
 - **Verdict:** Partially covered. Ordering is covered. Grouping and aggregation are **not** covered at the database level.
 - **Evidence:**
-  1. **Sort order chosen at request time, replacing a hard-coded one.** [GetToDoItemsQueryHandler.cs:29-39](src/backend/ToDoList.Application/Features/Todos/Handlers/GetToDoItemsQueryHandler.cs#L29-L39). Commit 220c2e0.
+  1. **Sort order chosen at request time, replacing a hard-coded one.** [GetToDoItemsQueryHandler.cs:29-39](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Application/Features/Todos/Handlers/GetToDoItemsQueryHandler.cs#L29-L39). Commit 220c2e0.
      - Before: `query.OrderByDescending(t => t.UpdatedAt)`, from 2003af9.
      - After: a tuple `switch` over `(request.SortBy, request.SortDirection)` that picks `OrderBy`/`OrderByDescending` on DueDate, Title or Status, and falls back to UpdatedAt.
      - This runs on the database query (`IQueryable`, so it becomes SQL `ORDER BY`) and is applied before paging.
      - *Spot-check: blame confirmed by orchestrator earlier.*
   2. **Fixed sort orders in the other list queries.**
-     - [GetTagsQueryHandler.cs:20](src/backend/ToDoList.Application/Features/Tags/Handlers/GetTagsQueryHandler.cs#L20): `.OrderBy(t => t.Name)` (7b45168).
-     - [GetToDoGroupsQueryHandler.cs:20](src/backend/ToDoList.Application/Features/Groups/Handlers/GetToDoGroupsQueryHandler.cs#L20): `.OrderByDescending(e => e.UpdatedAt)` (daf7ca7).
+     - [GetTagsQueryHandler.cs:20](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Application/Features/Tags/Handlers/GetTagsQueryHandler.cs#L20): `.OrderBy(t => t.Name)` (7b45168).
+     - [GetToDoGroupsQueryHandler.cs:20](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Application/Features/Groups/Handlers/GetToDoGroupsQueryHandler.cs#L20): `.OrderByDescending(e => e.UpdatedAt)` (daf7ca7).
   3. **Ordering tests.**
-     - [GetToDoItemsQueryHandlerTests.cs:170-193](tests/Application.UnitTests/Todos/Queries/GetToDoItemsQueryHandlerTests.cs#L170-L193): `SortByTitleAscending` with Zebra/Apple/Mango, checked with `BeInAscendingOrder()` (220c2e0).
-     - [GetToDoGroupsQueryHandlerTests.cs:156](tests/Application.UnitTests/Groups/Queries/GetToDoGroupsQueryHandlerTests.cs#L156): `BeInDescendingOrder()`.
-     - [GetTagsQueryHandlerTests.cs:120](tests/Application.UnitTests/Tags/Queries/GetTagsQueryHandlerTests.cs#L120): `ReturnTagsSortedByNameAscending`.
-  4. **Validation of the sort parameters.** [GetToDoItemsQueryValidatorTests.cs:101-132](tests/Application.UnitTests/Todos/Validators/GetToDoItemsQueryValidatorTests.cs#L101-L132): invalid `SortBy` and `SortDirection` values (220c2e0). Weak for this topic.
-  5. **The only database aggregate is a count.** [PaginatedList.cs:30](src/backend/ToDoList.Application/Common/Models/PaginatedList.cs#L30): `await source.CountAsync(...)` for the paging total. Weak.
+     - [GetToDoItemsQueryHandlerTests.cs:170-193](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/tests/Application.UnitTests/Todos/Queries/GetToDoItemsQueryHandlerTests.cs#L170-L193): `SortByTitleAscending` with Zebra/Apple/Mango, checked with `BeInAscendingOrder()` (220c2e0).
+     - [GetToDoGroupsQueryHandlerTests.cs:156](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/tests/Application.UnitTests/Groups/Queries/GetToDoGroupsQueryHandlerTests.cs#L156): `BeInDescendingOrder()`.
+     - [GetTagsQueryHandlerTests.cs:120](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/tests/Application.UnitTests/Tags/Queries/GetTagsQueryHandlerTests.cs#L120): `ReturnTagsSortedByNameAscending`.
+  4. **Validation of the sort parameters.** [GetToDoItemsQueryValidatorTests.cs:101-132](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/tests/Application.UnitTests/Todos/Validators/GetToDoItemsQueryValidatorTests.cs#L101-L132): invalid `SortBy` and `SortDirection` values (220c2e0). Weak for this topic.
+  5. **The only database aggregate is a count.** [PaginatedList.cs:30](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Application/Common/Models/PaginatedList.cs#L30): `await source.CountAsync(...)` for the paging total. Weak.
 - **Gaps:**
-  - **No database-level `GroupBy` or per-group aggregate.** The only `GroupBy` is in-memory in [ValidationBehaviour.cs:32](src/backend/ToDoList.Application/Common/Behaviours/ValidationBehaviour.cs#L32). There is no `Sum`, `Max` or `Average`, and nothing counts items per status, tag or group. *Confirmed by orchestrator with `git grep`.*
+  - **No database-level `GroupBy` or per-group aggregate.** The only `GroupBy` is in-memory in [ValidationBehaviour.cs:32](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Application/Common/Behaviours/ValidationBehaviour.cs#L32). There is no `Sum`, `Max` or `Average`, and nothing counts items per status, tag or group. *Confirmed by orchestrator with `git grep`.*
   - There is no `ThenBy` tie-breaker, so paging through results sorted by Title or Status can be unstable.
   - For to-do items, only Title ascending is tested. Descending order, DueDate (including null due dates), Status and the default sort are not.
   - The tests use in-memory MockQueryable, not real SQL.
@@ -1369,23 +1369,23 @@
 - **Verdict:** Partially covered. Strong on changing existing structures and on the migrations that do it. Weak on "data validation results", because nothing records a migration or database check being run.
 - **Evidence:**
   1. **Requirement change: a to-do item can exist without a group.** Commit 8bad369.
-     - Entity: [ToDoItem.cs:15-16](src/backend/ToDoList.Domain/Entities/ToDoItem.cs#L15-L16) changed `Guid ToDoGroupId` to `Guid? ToDoGroupId` and made `ToDoGroup?` optional.
-     - Configuration: `.IsRequired(false)` was added at [ToDoItemConfiguration.cs:37](src/backend/ToDoList.Infrastructure/Persistence/Configurations/ToDoItemConfiguration.cs#L37).
-     - Migration [MakeToDoGroupIdNullable](src/backend/ToDoList.Infrastructure/Persistence/Migrations/20260517234308_MakeToDoGroupIdNullable.cs#L12-L33) drops the foreign key, runs `AlterColumn(nullable: true)`, then adds it back. `Down()` reverses it.
+     - Entity: [ToDoItem.cs:15-16](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Domain/Entities/ToDoItem.cs#L15-L16) changed `Guid ToDoGroupId` to `Guid? ToDoGroupId` and made `ToDoGroup?` optional.
+     - Configuration: `.IsRequired(false)` was added at [ToDoItemConfiguration.cs:37](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Infrastructure/Persistence/Configurations/ToDoItemConfiguration.cs#L37).
+     - Migration [MakeToDoGroupIdNullable](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Infrastructure/Persistence/Migrations/20260517234308_MakeToDoGroupIdNullable.cs#L12-L33) drops the foreign key, runs `AlterColumn(nullable: true)`, then adds it back. `Down()` reverses it.
      - Stored data is safe: allowing nulls can't break existing rows, and the API change is backwards-compatible.
      - *Orchestrator correction: the worker gave the configuration lines as 127–131, which were offsets across all 5 configuration files. The real lines are 36–38, with blame on line 37 confirming 8bad369.*
   2. **Requirement change: deleting a group deletes its items.** Commit 8bad369.
-     - [CascadeDeleteToDoItemsOnGroupDelete](src/backend/ToDoList.Infrastructure/Persistence/Migrations/20260518074958_CascadeDeleteToDoItemsOnGroupDelete.cs#L11-L24) drops the foreign key and adds it back with `ReferentialAction.Cascade`. It corrects the `SetNull` behaviour the previous migration produced once the column became optional.
-     - The configuration is `.OnDelete(DeleteBehavior.Cascade)` at [ToDoItemConfiguration.cs:38](src/backend/ToDoList.Infrastructure/Persistence/Configurations/ToDoItemConfiguration.cs#L38).
+     - [CascadeDeleteToDoItemsOnGroupDelete](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Infrastructure/Persistence/Migrations/20260518074958_CascadeDeleteToDoItemsOnGroupDelete.cs#L11-L24) drops the foreign key and adds it back with `ReferentialAction.Cascade`. It corrects the `SetNull` behaviour the previous migration produced once the column became optional.
+     - The configuration is `.OnDelete(DeleteBehavior.Cascade)` at [ToDoItemConfiguration.cs:38](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Infrastructure/Persistence/Configurations/ToDoItemConfiguration.cs#L38).
      - Only the delete rule changes, so stored data is safe.
   3. **Earlier change: groups get an owner, and items get tags.** Commit 4c65e6b.
      - `AddColumn UserId` on `ToDoGroups`, plus a `ToDoItemTags` join table with a composite primary key and cascading foreign keys.
-     - Mapped by `.UsingEntity("ToDoItemTags")` at [ToDoItemConfiguration.cs:40-42](src/backend/ToDoList.Infrastructure/Persistence/Configurations/ToDoItemConfiguration.cs#L40-L42).
+     - Mapped by `.UsingEntity("ToDoItemTags")` at [ToDoItemConfiguration.cs:40-42](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Infrastructure/Persistence/Configurations/ToDoItemConfiguration.cs#L40-L42).
      - Delete rules: `Restrict` from groups and tags to their user, so a user who still owns data can't be deleted; `Cascade` for refresh tokens.
   4. **Constraints and indexes chosen for integrity and performance.**
-     - Unique `Users.Email` ([UserConfiguration.cs:24-25](src/backend/ToDoList.Infrastructure/Persistence/Configurations/UserConfiguration.cs#L24-L25)) and unique `RefreshTokens.Token`.
-     - Indexes on the filter and sort columns ([ToDoItemConfiguration.cs:44-47](src/backend/ToDoList.Infrastructure/Persistence/Configurations/ToDoItemConfiguration.cs#L44-L47)).
-     - `Status` is stored as `tinyint` ([line 32](src/backend/ToDoList.Infrastructure/Persistence/Configurations/ToDoItemConfiguration.cs#L32)).
+     - Unique `Users.Email` ([UserConfiguration.cs:24-25](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Infrastructure/Persistence/Configurations/UserConfiguration.cs#L24-L25)) and unique `RefreshTokens.Token`.
+     - Indexes on the filter and sort columns ([ToDoItemConfiguration.cs:44-47](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Infrastructure/Persistence/Configurations/ToDoItemConfiguration.cs#L44-L47)).
+     - `Status` is stored as `tinyint` ([line 32](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Infrastructure/Persistence/Configurations/ToDoItemConfiguration.cs#L32)).
      - Maximum lengths: Title 100, Description 500, Group name 50, Tag name 20, Colour 10, Email 100, Token 100.
   5. **Validators match the column lengths**, so over-long input is rejected before it reaches the database.
      - Title 100 and Description 500 in `AddToDoItemCommandValidator.cs:12,15` and in the Update validator.
@@ -1411,39 +1411,39 @@
 
 | Topic | Verdict | Best artifact |
 |---|---|---|
-| Manage collections of data using language | Covered | [GetToDoItemsQueryHandler.cs:18](src/backend/ToDoList.Application/Features/Todos/Handlers/GetToDoItemsQueryHandler.cs#L18) (220c2e0, 7b45168) |
-| Store, reuse, and operate on basic data types | Covered | [PaginatedList.cs:11](src/backend/ToDoList.Application/Common/Models/PaginatedList.cs#L11) (2003af9) |
-| Use and maintain language operators and comments | Partially covered | [GetToDoItemsQueryHandler.cs:23](src/backend/ToDoList.Application/Features/Todos/Handlers/GetToDoItemsQueryHandler.cs#L23) (220c2e0) |
-| Use basic structures for storing and reusing information | Covered | [todos.component.ts:66](src/frontend/src/app/todos/todos.component.ts#L66) (8bad369) |
-| Apply and maintain control flow structures | Partially covered | [GetToDoItemsQueryHandler.cs:20](src/backend/ToDoList.Application/Features/Todos/Handlers/GetToDoItemsQueryHandler.cs#L20) + tests (220c2e0) |
-| Handle exceptions using language capabilities | Partially covered | [GlobalExceptionHandler.cs:9](src/backend/ToDoList.Api/Middleware/GlobalExceptionHandler.cs#L9) (2003af9) |
-| Handle user interaction with events handlers | Covered | [todo-form.component.ts:68](src/frontend/src/app/todos/todo-form/todo-form.component.ts#L68) + spec (8bad369) |
-| Reuse and encapsulate related data and behavior | Partially covered | [utils.ts:1](src/frontend/src/app/shared/utils.ts#L1) + utils.spec.ts (699b806, 8bad369) |
-| Use built-in iterators to traverse through different types of collections | Partially covered | [ValidationBehaviour.cs:22](src/backend/ToDoList.Application/Common/Behaviours/ValidationBehaviour.cs#L22) (2003af9) |
-| Create and use custom exceptions | Partially covered (weak) | [ValidationException.cs:1](src/backend/ToDoList.Application/Exceptions/ValidationException.cs#L1) (2003af9) |
-| Generate documentation through tools or libraries | Partially covered (weak) | [Program.cs:80](src/backend/ToDoList.Api/Program.cs#L80) Swagger config (2003af9, 4c65e6b) |
-| Simplify database management using libraries | Partially covered | [IApplicationDbContext.cs:6](src/backend/ToDoList.Application/Common/Interfaces/IApplicationDbContext.cs#L6) + DI (2003af9) |
-| Validate data with tools and libraries | Covered | [ValidationBehaviour.cs:11](src/backend/ToDoList.Application/Common/Behaviours/ValidationBehaviour.cs#L11) + 16 validators + 15 test files (2003af9, 4c65e6b, 6938151) |
-| Manage project dependencies with package managers | Partially covered | [ToDoList.Api.csproj:10](src/backend/ToDoList.Api/ToDoList.Api.csproj#L10) aligned 10.0.7 packages (2003af9, 4c65e6b) + lucide/lock update (699b806) |
-| Containerize application for simplified distribution | Partially covered | [docker-compose.yml:3](docker-compose.yml#L3) SQL Server container (099c835) + env config ([Program.cs:15](src/backend/ToDoList.Api/Program.cs#L15)) |
+| Manage collections of data using language | Covered | [GetToDoItemsQueryHandler.cs:18](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Application/Features/Todos/Handlers/GetToDoItemsQueryHandler.cs#L18) (220c2e0, 7b45168) |
+| Store, reuse, and operate on basic data types | Covered | [PaginatedList.cs:11](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Application/Common/Models/PaginatedList.cs#L11) (2003af9) |
+| Use and maintain language operators and comments | Partially covered | [GetToDoItemsQueryHandler.cs:23](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Application/Features/Todos/Handlers/GetToDoItemsQueryHandler.cs#L23) (220c2e0) |
+| Use basic structures for storing and reusing information | Covered | [todos.component.ts:66](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/app/todos/todos.component.ts#L66) (8bad369) |
+| Apply and maintain control flow structures | Partially covered | [GetToDoItemsQueryHandler.cs:20](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Application/Features/Todos/Handlers/GetToDoItemsQueryHandler.cs#L20) + tests (220c2e0) |
+| Handle exceptions using language capabilities | Partially covered | [GlobalExceptionHandler.cs:9](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Api/Middleware/GlobalExceptionHandler.cs#L9) (2003af9) |
+| Handle user interaction with events handlers | Covered | [todo-form.component.ts:68](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/app/todos/todo-form/todo-form.component.ts#L68) + spec (8bad369) |
+| Reuse and encapsulate related data and behavior | Partially covered | [utils.ts:1](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/app/shared/utils.ts#L1) + utils.spec.ts (699b806, 8bad369) |
+| Use built-in iterators to traverse through different types of collections | Partially covered | [ValidationBehaviour.cs:22](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Application/Common/Behaviours/ValidationBehaviour.cs#L22) (2003af9) |
+| Create and use custom exceptions | Partially covered (weak) | [ValidationException.cs:1](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Application/Exceptions/ValidationException.cs#L1) (2003af9) |
+| Generate documentation through tools or libraries | Partially covered (weak) | [Program.cs:80](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Api/Program.cs#L80) Swagger config (2003af9, 4c65e6b) |
+| Simplify database management using libraries | Partially covered | [IApplicationDbContext.cs:6](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Application/Common/Interfaces/IApplicationDbContext.cs#L6) + DI (2003af9) |
+| Validate data with tools and libraries | Covered | [ValidationBehaviour.cs:11](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Application/Common/Behaviours/ValidationBehaviour.cs#L11) + 16 validators + 15 test files (2003af9, 4c65e6b, 6938151) |
+| Manage project dependencies with package managers | Partially covered | [ToDoList.Api.csproj:10](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Api/ToDoList.Api.csproj#L10) aligned 10.0.7 packages (2003af9, 4c65e6b) + lucide/lock update (699b806) |
+| Containerize application for simplified distribution | Partially covered | [docker-compose.yml:3](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/docker-compose.yml#L3) SQL Server container (099c835) + env config ([Program.cs:15](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Api/Program.cs#L15)) |
 | Manage applications with framework command line interfaces | Partially covered | 5 `dotnet ef` migrations (2003af9…8bad369) + `ng new` scaffold (daf7ca7) modified in 8bad369 |
-| Apply security practices and approaches to protect the application with framework | Covered (IDOR gaps on to-dos and groups-by-id) | [Program.cs:60](src/backend/ToDoList.Api/Program.cs#L60) JWT config (4c65e6b) + group scoping fix (de50886) |
-| Use framework capabilities to implement basic navigation | Partially covered | [app.routes.ts:5](src/frontend/src/app/app.routes.ts#L5) + [auth.guard.ts:5](src/frontend/src/app/auth/auth.guard.ts#L5) (699b806) |
-| Extend basic server capabilities with middleware | Partially covered | [Program.cs:109](src/backend/ToDoList.Api/Program.cs#L109) pipeline order + [GlobalExceptionHandler.cs:7](src/backend/ToDoList.Api/Middleware/GlobalExceptionHandler.cs#L7) (2003af9, 4c65e6b) |
-| Handle exceptions using framework capabilities | Partially covered | [BaseController.cs:15](src/backend/ToDoList.Api/Controllers/BaseController.cs#L15) `ErrorResult` + 7b45168 refactor across controllers |
-| Add styling to template document | Covered | [styles.scss:1](src/frontend/src/styles.scss#L1) design tokens + 12 component SCSS files (8bad369, 699b806) |
-| Handle overflowing content on a page | Partially covered | [todo-item.component.scss:47](src/frontend/src/app/todos/todo-item/todo-item.component.scss#L47) + [sidebar.component.scss:183](src/frontend/src/app/core/sidebar/sidebar.component.scss#L183) (8bad369) |
-| Use basic box model and handle margin collapsing | Partially covered | [styles.scss:33](src/frontend/src/styles.scss#L33) reset + [layout.component.scss:1](src/frontend/src/app/core/layout/layout.component.scss#L1) grid (699b806, 8bad369) |
+| Apply security practices and approaches to protect the application with framework | Covered (IDOR gaps on to-dos and groups-by-id) | [Program.cs:60](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Api/Program.cs#L60) JWT config (4c65e6b) + group scoping fix (de50886) |
+| Use framework capabilities to implement basic navigation | Partially covered | [app.routes.ts:5](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/app/app.routes.ts#L5) + [auth.guard.ts:5](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/app/auth/auth.guard.ts#L5) (699b806) |
+| Extend basic server capabilities with middleware | Partially covered | [Program.cs:109](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Api/Program.cs#L109) pipeline order + [GlobalExceptionHandler.cs:7](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Api/Middleware/GlobalExceptionHandler.cs#L7) (2003af9, 4c65e6b) |
+| Handle exceptions using framework capabilities | Partially covered | [BaseController.cs:15](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Api/Controllers/BaseController.cs#L15) `ErrorResult` + 7b45168 refactor across controllers |
+| Add styling to template document | Covered | [styles.scss:1](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/styles.scss#L1) design tokens + 12 component SCSS files (8bad369, 699b806) |
+| Handle overflowing content on a page | Partially covered | [todo-item.component.scss:47](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/app/todos/todo-item/todo-item.component.scss#L47) + [sidebar.component.scss:183](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/app/core/sidebar/sidebar.component.scss#L183) (8bad369) |
+| Use basic box model and handle margin collapsing | Partially covered | [styles.scss:33](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/styles.scss#L33) reset + [layout.component.scss:1](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/frontend/src/app/core/layout/layout.component.scss#L1) grid (699b806, 8bad369) |
 | Apply community-recommended practices and methodologies for automating testing | Partially covered | Consistent naming/AAA/folder mirroring (6938151) + test refactor in 220c2e0 |
-| Structure tests using framework capabilities | Partially covered | [GetToDoGroupsQueryHandlerTests.cs:16](tests/Application.UnitTests/Groups/Queries/GetToDoGroupsQueryHandlerTests.cs#L16) setup + helpers (6938151); helpers duplicated |
-| Use assertions to validate test outcomes | Covered | [RefreshTokenCommandHandlerTests.cs:48](tests/Application.UnitTests/Auth/Commands/RefreshTokenCommandHandlerTests.cs#L48) error + `Times.Never` (6938151); BE 148/1, FE 154/1 |
-| Use dummy data for testing | Partially covered | [GetToDoGroupsQueryHandlerTests.cs:27](tests/Application.UnitTests/Groups/Queries/GetToDoGroupsQueryHandlerTests.cs#L27) builders + scoping scenario (6938151) |
-| Use unit test techniques | Partially covered | [RefreshTokenCommandHandlerTests.cs:42](tests/Application.UnitTests/Auth/Commands/RefreshTokenCommandHandlerTests.cs#L42) 7 scenarios (6938151) |
-| Create components and modules using basic design techniques | Covered | Tags slice end to end: [TagsController.cs:11](src/backend/ToDoList.Api/Controllers/TagsController.cs#L11) (7b45168, 4c65e6b, 699b806) |
+| Structure tests using framework capabilities | Partially covered | [GetToDoGroupsQueryHandlerTests.cs:16](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/tests/Application.UnitTests/Groups/Queries/GetToDoGroupsQueryHandlerTests.cs#L16) setup + helpers (6938151); helpers duplicated |
+| Use assertions to validate test outcomes | Covered | [RefreshTokenCommandHandlerTests.cs:48](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/tests/Application.UnitTests/Auth/Commands/RefreshTokenCommandHandlerTests.cs#L48) error + `Times.Never` (6938151); BE 148/1, FE 154/1 |
+| Use dummy data for testing | Partially covered | [GetToDoGroupsQueryHandlerTests.cs:27](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/tests/Application.UnitTests/Groups/Queries/GetToDoGroupsQueryHandlerTests.cs#L27) builders + scoping scenario (6938151) |
+| Use unit test techniques | Partially covered | [RefreshTokenCommandHandlerTests.cs:42](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/tests/Application.UnitTests/Auth/Commands/RefreshTokenCommandHandlerTests.cs#L42) 7 scenarios (6938151) |
+| Create components and modules using basic design techniques | Covered | Tags slice end to end: [TagsController.cs:11](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Api/Controllers/TagsController.cs#L11) (7b45168, 4c65e6b, 699b806) |
 | Create reusable structures by applying design strategies and methodologies | Partially covered | group-form/tag-form/confirm-modal reused in 2 features each (699b806, 8bad369) + `ErrorResult` refactor (7b45168) |
 | Implement solutions based on different requirements types | Covered | Auth feature (4c65e6b): functional + security/rate-limit + validation + tests (6938151) |
-| Select data from a database using query language | Covered | [GetToDoItemsQueryHandler.cs:18](src/backend/ToDoList.Application/Features/Todos/Handlers/GetToDoItemsQueryHandler.cs#L18) filters + DTO projection (220c2e0) |
-| Create and modify database objects | Partially covered | [ToDoItemConfiguration.cs:44](src/backend/ToDoList.Infrastructure/Persistence/Configurations/ToDoItemConfiguration.cs#L44) indexes + 5 migrations (2003af9…8bad369) |
+| Select data from a database using query language | Covered | [GetToDoItemsQueryHandler.cs:18](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Application/Features/Todos/Handlers/GetToDoItemsQueryHandler.cs#L18) filters + DTO projection (220c2e0) |
+| Create and modify database objects | Partially covered | [ToDoItemConfiguration.cs:44](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Infrastructure/Persistence/Configurations/ToDoItemConfiguration.cs#L44) indexes + 5 migrations (2003af9…8bad369) |
 | Generate Dummy Data for Testing Environments | Not found | — (unit-test builders only, weak) |
-| Order and group data from a database using query language | Partially covered (no grouping) | [GetToDoItemsQueryHandler.cs:29](src/backend/ToDoList.Application/Features/Todos/Handlers/GetToDoItemsQueryHandler.cs#L29) dynamic sort (220c2e0) |
-| Implement and modify database structure | Partially covered | Nullable `ToDoGroupId` + cascade migrations, [ToDoItemConfiguration.cs:37](src/backend/ToDoList.Infrastructure/Persistence/Configurations/ToDoItemConfiguration.cs#L37) (8bad369) |
+| Order and group data from a database using query language | Partially covered (no grouping) | [GetToDoItemsQueryHandler.cs:29](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Application/Features/Todos/Handlers/GetToDoItemsQueryHandler.cs#L29) dynamic sort (220c2e0) |
+| Implement and modify database structure | Partially covered | Nullable `ToDoGroupId` + cascade migrations, [ToDoItemConfiguration.cs:37](https://github.com/viktorpekhun/ToDoList/blob/9e78d479b02f107947a57acc44756ae338751d03/src/backend/ToDoList.Infrastructure/Persistence/Configurations/ToDoItemConfiguration.cs#L37) (8bad369) |

@@ -18,7 +18,7 @@
 
 **Evidence:**
 1. **Generic add/modify/remove sync of a build's component collections** (`UpdateMultiComponents<T>`).
-   - Code: [UpdateBuildCommandHandler.cs:107-134](backend/Modules/PcBuilds/PcBuilds.Application/Handlers/UpdateBuildCommandHandler.cs#L107). It is reused for the RAM, SSD, HDD and Fan collections (lines 70-99).
+   - Code: [UpdateBuildCommandHandler.cs:107-134](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/Modules/PcBuilds/PcBuilds.Application/Handlers/UpdateBuildCommandHandler.cs#L107). It is reused for the RAM, SSD, HDD and Fan collections (lines 70-99).
    - Commit: `9f5b4b8` "Changed architecture to modular monolyth" (2026-03-26). Later edits: `fc036b9`, `b7f329e`. No PR number was found.
    - Spot-check ✔: lines 107-134 blame to `9f5b4b8`, which is yours.
    - Snippet:
@@ -31,16 +31,16 @@
      ```
    - Why it matches: it adds, modifies, removes and retrieves items in an `ICollection<T>` by diffing against a `Dictionary`, which directly matches the second outcome.
 2. **Auto-builder slot queue and fan-slot aggregation.**
-   - Code: [BuildAssembler.cs:245-260](backend/Modules/PcBuilds/PcBuilds.Infrastructure/AutoBuilder/BuildAssembler.cs#L245) and [BuildAssembler.cs:385-399](backend/Modules/PcBuilds/PcBuilds.Infrastructure/AutoBuilder/BuildAssembler.cs#L385).
+   - Code: [BuildAssembler.cs:245-260](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/Modules/PcBuilds/PcBuilds.Infrastructure/AutoBuilder/BuildAssembler.cs#L245) and [BuildAssembler.cs:385-399](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/Modules/PcBuilds/PcBuilds.Infrastructure/AutoBuilder/BuildAssembler.cs#L385).
    - Commit: `32042bc` (2026-05-10). Blame: 437/437 lines are yours.
    - Snippet: `pcCase.PcCaseFanLocations.GroupBy(fl => fl.FanSize).ToDictionary(g => g.Key, g => g.Sum(fl => fl.MaxFans))` and `caseSlotsBySize.TryGetValue(sizeKey, out int slotsForSize)`. The slot queue is `new List<SlotKind>{...}` with a conditional `q.Add(SlotKind.Hdd)`.
    - Why it matches: it picks the right collection type for each job, with a `List` as the ordered queue and a `Dictionary` for lookup by size.
 3. **Auto-builder candidate collections and ranking.**
-   - Code: [GreedyAutoBuilderService.cs:14](backend/Modules/PcBuilds/PcBuilds.Infrastructure/AutoBuilder/GreedyAutoBuilderService.cs#L14), with lines 132 and 148-156.
+   - Code: [GreedyAutoBuilderService.cs:14](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/Modules/PcBuilds/PcBuilds.Infrastructure/AutoBuilder/GreedyAutoBuilderService.cs#L14), with lines 132 and 148-156.
    - Commit: `32042bc`. Blame: 224/224 lines are yours.
    - Details: a `HashSet<string>` with `StringComparer.OrdinalIgnoreCase` for valid form factors, `scoredBuilds.Add(new ScoredBuild(...))` and `OrderByDescending(b => b.Report.OverallFitnessScore)`.
 4. **Filter options returned as `Dictionary<string, List<string>>`.**
-   - Code: [GetFilterOptionsHandler.cs:10-21](backend/Modules/Components/Components.Application/Handlers/GetFilterOptionsHandler.cs#L10)
+   - Code: [GetFilterOptionsHandler.cs:10-21](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/Modules/Components/Components.Application/Handlers/GetFilterOptionsHandler.cs#L10)
    - Commit: introduced around `c5bd111` "Add dynamic filter fetching in api" (2025-05-22). Last touched in `52d00e4`. Blame: 478/478 lines are yours.
    - Weak: the original creation commit is unverified.
 
@@ -71,12 +71,12 @@
 
 **Evidence:**
 1. **Budget math with `decimal` money, `double` allocations and a `const`.**
-   - Code: [EfCoreCandidatePruner.cs:15](backend/Modules/PcBuilds/PcBuilds.Infrastructure/AutoBuilder/EfCoreCandidatePruner.cs#L15) and [EfCoreCandidatePruner.cs:74](backend/Modules/PcBuilds/PcBuilds.Infrastructure/AutoBuilder/EfCoreCandidatePruner.cs#L74). Related: [BudgetAllocation.cs:3-13](backend/Modules/PcBuilds/PcBuilds.Application/AutoBuilder/Models/BudgetAllocation.cs#L3) and [AutoBuildRequestDto.cs:4-6](backend/Modules/PcBuilds/PcBuilds.Application/AutoBuilder/AutoBuildRequestDto.cs#L4).
+   - Code: [EfCoreCandidatePruner.cs:15](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/Modules/PcBuilds/PcBuilds.Infrastructure/AutoBuilder/EfCoreCandidatePruner.cs#L15) and [EfCoreCandidatePruner.cs:74](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/Modules/PcBuilds/PcBuilds.Infrastructure/AutoBuilder/EfCoreCandidatePruner.cs#L74). Related: [BudgetAllocation.cs:3-13](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/Modules/PcBuilds/PcBuilds.Application/AutoBuilder/Models/BudgetAllocation.cs#L3) and [AutoBuildRequestDto.cs:4-6](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/Modules/PcBuilds/PcBuilds.Application/AutoBuilder/AutoBuildRequestDto.cs#L4).
    - Commit: `32042bc`. Spot-check ✔: line 74 blames to `32042bc`.
    - Snippet: `private const double BudgetHeadroom = 2.5;` and `var cap = budget * (decimal)alloc * (decimal)BudgetHeadroom;`. The record is `BudgetAllocation(double Cpu, double Gpu, …)`, and the request has `decimal Budget, bool IsStrictBudget`.
    - Why it matches: it uses the right type for money versus fractions, converts explicitly between them, and has a logical flag.
 2. **Text-to-number parsing in the scrapers.**
-   - Code: [CpuScraper.cs:233-240](backend/Modules/Scraping/Scraping.Infrastructure/Scrapers/CpuScraper.cs#L233)
+   - Code: [CpuScraper.cs:233-240](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/Modules/Scraping/Scraping.Infrastructure/Scrapers/CpuScraper.cs#L233)
    - Commits: `2a0ec12` (2025-04-21) and `33e246d` "Implemented models" (2025-05-04). Spot-check ✔: these lines blame to you. The file was originally in `PcBuilderApi/Scrapers/Implementation/` and later moved.
    - Snippet:
      ```csharp
@@ -86,16 +86,16 @@
      ```
    - Why it matches: it parses with nullable results and invariant culture, so results are predictable.
 3. **Fitness-score and bottleneck math.**
-   - Code: [CpuGpuBottleneckRule.cs:9-13](backend/Modules/PcBuilds/PcBuilds.Application/Compatibility/Rules/CpuGpuBottleneckRule.cs#L9), [CpuGpuBottleneckRule.cs:63-75](backend/Modules/PcBuilds/PcBuilds.Application/Compatibility/Rules/CpuGpuBottleneckRule.cs#L63) and [BuildCompatibilityReport.cs:17-35](backend/Modules/PcBuilds/PcBuilds.Application/Compatibility/BuildCompatibilityReport.cs#L17)
+   - Code: [CpuGpuBottleneckRule.cs:9-13](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/Modules/PcBuilds/PcBuilds.Application/Compatibility/Rules/CpuGpuBottleneckRule.cs#L9), [CpuGpuBottleneckRule.cs:63-75](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/Modules/PcBuilds/PcBuilds.Application/Compatibility/Rules/CpuGpuBottleneckRule.cs#L63) and [BuildCompatibilityReport.cs:17-35](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/Modules/PcBuilds/PcBuilds.Application/Compatibility/BuildCompatibilityReport.cs#L17)
    - Commits: `886fe99` and `32042bc`. Spot-check ✔: lines 9-13 and 63-75 blame to you.
    - Snippet: `private const double LowerBound = 0.6;`, `var ratio = build.Gpu.PassMarkScore / (build.Cpu.PassMarkScore * K);`, `ratio.ToString("F2")`, `bool hasCritical = …; double overallScore = hasCritical ? 0.0 : ComputeGeometricMean(results);`
    - Why it matches: typed constants, arithmetic, a bool that selects the result, and a zero guard before dividing.
 4. **Frontend price-change arithmetic.**
-   - Code: [NotificationCenter.tsx:114-118](frontend/src/components/NotificationCenter/NotificationCenter.tsx#L114)
-   - Commit: `7609998` "finish redesign". Also [PriceAlertButton.tsx:14](frontend/src/components/PriceAlertButton/PriceAlertButton.tsx#L14) and [PriceAlertButton.tsx:33](frontend/src/components/PriceAlertButton/PriceAlertButton.tsx#L33), commit `1e1a48f` "Price alerts".
+   - Code: [NotificationCenter.tsx:114-118](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/frontend/src/components/NotificationCenter/NotificationCenter.tsx#L114)
+   - Commit: `7609998` "finish redesign". Also [PriceAlertButton.tsx:14](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/frontend/src/components/PriceAlertButton/PriceAlertButton.tsx#L14) and [PriceAlertButton.tsx:33](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/frontend/src/components/PriceAlertButton/PriceAlertButton.tsx#L33), commit `1e1a48f` "Price alerts".
    - Snippet: `const hasNums = Number.isFinite(oldP) && Number.isFinite(newP) && oldP > 0; const deltaPct = hasNums ? Math.abs((newP - oldP) / oldP * 100).toFixed(1) : null;`, `const DEFAULT_THRESHOLD = 5;` and `useState<number>(DEFAULT_THRESHOLD)`.
 5. **int and bool locals in the compatibility rules.**
-   - Code: [PowerSupplyCpuConnectorRule.cs:62-64](backend/Modules/PcBuilds/PcBuilds.Application/Compatibility/Rules/PowerSupplyCpuConnectorRule.cs#L62), [GpuMotherboardPcleRule.cs:34-35](backend/Modules/PcBuilds/PcBuilds.Application/Compatibility/Rules/GpuMotherboardPcleRule.cs#L34) and [FanPcCaseCompatibilityRule.cs:51](backend/Modules/PcBuilds/PcBuilds.Application/Compatibility/Rules/FanPcCaseCompatibilityRule.cs#L51)
+   - Code: [PowerSupplyCpuConnectorRule.cs:62-64](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/Modules/PcBuilds/PcBuilds.Application/Compatibility/Rules/PowerSupplyCpuConnectorRule.cs#L62), [GpuMotherboardPcleRule.cs:34-35](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/Modules/PcBuilds/PcBuilds.Application/Compatibility/Rules/GpuMotherboardPcleRule.cs#L34) and [FanPcCaseCompatibilityRule.cs:51](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/Modules/PcBuilds/PcBuilds.Application/Compatibility/Rules/FanPcCaseCompatibilityRule.cs#L51)
    - Commit: `aa971d4` "Implemented". Blame: yours.
    - Snippet: `int used = Math.Min(connector.RemainingQuantity * 2, neededQuantity - satisfiedQuantity);`
 
@@ -127,7 +127,7 @@
 
 **Evidence:**
 1. **Auto-builder recursive backtracking slot-filler.** It uses arithmetic, comparison, logical and increment operators, and comments explain the reasoning.
-   - Code: [BuildAssembler.cs:59-110](backend/Modules/PcBuilds/PcBuilds.Infrastructure/AutoBuilder/BuildAssembler.cs#L59)
+   - Code: [BuildAssembler.cs:59-110](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/Modules/PcBuilds/PcBuilds.Infrastructure/AutoBuilder/BuildAssembler.cs#L59)
    - Commit: `32042bc` "feat: implemented basic version of autobuilder" (2026-05-10). It is on master; the worker attributes it to PR #22 "New features".
    - Blame: 437/437 lines are yours. Orchestrator spot-check ✔: lines 76, 82 and 94 blame to `32042bc`.
    - Snippet:
@@ -141,7 +141,7 @@
      ```
    - More comments in the same file: "Fan is optional — always fall back to a skip so assembly never fails here" (line ~240) and "Drop the Fan slot if the case ships with built-in fans" (line ~332).
 2. **EF Core candidate pruner.** LINQ predicates use `&&`, `||`, `==`, `>=`, `.HasValue` and `*`, and the comments explain constants and filters.
-   - Code: [EfCoreCandidatePruner.cs:10-34](backend/Modules/PcBuilds/PcBuilds.Infrastructure/AutoBuilder/EfCoreCandidatePruner.cs#L10) and [EfCoreCandidatePruner.cs:136-156](backend/Modules/PcBuilds/PcBuilds.Infrastructure/AutoBuilder/EfCoreCandidatePruner.cs#L136)
+   - Code: [EfCoreCandidatePruner.cs:10-34](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/Modules/PcBuilds/PcBuilds.Infrastructure/AutoBuilder/EfCoreCandidatePruner.cs#L10) and [EfCoreCandidatePruner.cs:136-156](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/Modules/PcBuilds/PcBuilds.Infrastructure/AutoBuilder/EfCoreCandidatePruner.cs#L136)
    - Commit: `32042bc`. Blame: 212/212 lines are yours. Spot-check ✔: lines 15 and 30.
    - Snippet:
      ```csharp
@@ -151,7 +151,7 @@
      // EF Core DbContext is not thread-safe — queries must run sequentially
      ```
 3. **Compatibility pre-filter** that mirrors the rule classes in SQL-translatable form.
-   - Code: [ComponentCompatibilityFilter.cs:46-56](backend/Modules/PcBuilds/PcBuilds.Infrastructure/Compatibility/PreFilter/ComponentCompatibilityFilter.cs#L46)
+   - Code: [ComponentCompatibilityFilter.cs:46-56](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/Modules/PcBuilds/PcBuilds.Infrastructure/Compatibility/PreFilter/ComponentCompatibilityFilter.cs#L46)
    - Commit: `32042bc`. Blame: 386/386 lines are yours.
    - Snippet:
      ```csharp
@@ -161,7 +161,7 @@
      ```
    - The comments explain the limits of the approach ("Full per-slot lane check is not EF-translatable…").
 4. **Compatibility rule classes**, which cover the operators half only.
-   - Code: [CpuGpuBottleneckRule.cs:17-79](backend/Modules/PcBuilds/PcBuilds.Application/Compatibility/Rules/CpuGpuBottleneckRule.cs#L17). All 15 rule files blame 100% to you.
+   - Code: [CpuGpuBottleneckRule.cs:17-79](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/Modules/PcBuilds/PcBuilds.Application/Compatibility/Rules/CpuGpuBottleneckRule.cs#L17). All 15 rule files blame 100% to you.
    - Commits: `886fe99`, `baebe02`, `32042bc`, `59f4d8c` (folder move).
    - Snippet: `var ratio = build.Gpu.PassMarkScore / (build.Cpu.PassMarkScore * K); if (ratio >= BalancedLow && ratio <= BalancedHigh) return 1.0;`
 
@@ -194,7 +194,7 @@
 
 **Evidence:**
 1. **Price-alerts handler builds a lookup table once and reuses it across functions.**
-   - Code: [GetUserPriceAlertsHandler.cs:28-115](backend/Modules/Components/Components.Application/Handlers/GetUserPriceAlertsHandler.cs#L28)
+   - Code: [GetUserPriceAlertsHandler.cs:28-115](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/Modules/Components/Components.Application/Handlers/GetUserPriceAlertsHandler.cs#L28)
    - Commit: `1e1a48f` "Price alerts" (2026-04-23). Blame: 121/121 lines are yours. Spot-check ✔: lines 36, 40, 58, 68-113 and 119.
    - Snippet:
      ```csharp
@@ -205,18 +205,18 @@
      ```
    - Why it matches: data is stored in a collection by one function and reused by another. This replaces N per-subscription queries with one lookup per component type.
 2. **Update-build dictionary diff**, reused generically for every component collection.
-   - Code: [UpdateBuildCommandHandler.cs:109-133](backend/Modules/PcBuilds/PcBuilds.Application/Handlers/UpdateBuildCommandHandler.cs#L109)
+   - Code: [UpdateBuildCommandHandler.cs:109-133](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/Modules/PcBuilds/PcBuilds.Application/Handlers/UpdateBuildCommandHandler.cs#L109)
    - Commits: `9f5b4b8`, `fc036b9`, `b7f329e`. Blame: yours. This is the same code as topic 1, evidence 1.
 3. **Fan-to-case rule** stores per-size totals in two dictionaries, then reuses them for the comparison.
-   - Code: [FanPcCaseCompatibilityRule.cs:33-75](backend/Modules/PcBuilds/PcBuilds.Application/Compatibility/Rules/FanPcCaseCompatibilityRule.cs#L33)
+   - Code: [FanPcCaseCompatibilityRule.cs:33-75](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/Modules/PcBuilds/PcBuilds.Application/Compatibility/Rules/FanPcCaseCompatibilityRule.cs#L33)
    - Commit: `886fe99` (moved later in `59f4d8c`). Blame: 109/109 lines are yours.
    - Snippet: `var fanCount = new Dictionary<int,int>();`, `var pcCaseFanSlotsCount = new Dictionary<int,int>();` and `fanCount[fanSize] > pcCaseFanSlotsCount[fanSize]`.
 4. **Admin activity handler** batches the user lookup. Weak.
-   - Code: [GetAdminActivityQueryHandler.cs:36-47](backend/Modules/Moderation/Moderation.Application/Handlers/GetAdminActivityQueryHandler.cs#L36)
+   - Code: [GetAdminActivityQueryHandler.cs:36-47](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/Modules/Moderation/Moderation.Application/Handlers/GetAdminActivityQueryHandler.cs#L36)
    - Commit: `7609998`. Blame: yours.
    - Snippet: `var adminIds = logs.Select(l => l.AdminId).Distinct().ToList();` and `admins.GetValueOrDefault(l.AdminId, "deleted-admin")`.
 5. **Admin stats handler** stores values in local variables and a `Dictionary<string,int>`, then assembles them into a DTO. Weak.
-   - Code: [GetAdminStatsQueryHandler.cs:45-57](backend/Modules/Moderation/Moderation.Application/Handlers/GetAdminStatsQueryHandler.cs#L45)
+   - Code: [GetAdminStatsQueryHandler.cs:45-57](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/Modules/Moderation/Moderation.Application/Handlers/GetAdminStatsQueryHandler.cs#L45)
    - Commit: `b7f329e`. Blame: yours.
 
 **Gaps:**
@@ -246,14 +246,14 @@
 
 **Evidence:**
 1. **Unit tests for alternative paths, all passing.**
-   - Tests: [CpuMotherboardSocketRuleTests.cs](backend/PcBuilder.Tests/Compatibility/CpuMotherboardSocketRuleTests.cs) and [RamMotherboardRuleTests.cs](backend/PcBuilder.Tests/Compatibility/RamMotherboardRuleTests.cs). Also [AuthValidatorTests.cs](backend/PcBuilder.Tests/Auth/AuthValidatorTests.cs), [ResultTests.cs](backend/PcBuilder.Tests/SharedKernel/ResultTests.cs) and [ValidationBehaviorTests.cs](backend/PcBuilder.Tests/SharedKernel/ValidationBehaviorTests.cs).
+   - Tests: [CpuMotherboardSocketRuleTests.cs](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.Tests/Compatibility/CpuMotherboardSocketRuleTests.cs) and [RamMotherboardRuleTests.cs](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.Tests/Compatibility/RamMotherboardRuleTests.cs). Also [AuthValidatorTests.cs](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.Tests/Auth/AuthValidatorTests.cs), [ResultTests.cs](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.Tests/SharedKernel/ResultTests.cs) and [ValidationBehaviorTests.cs](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.Tests/SharedKernel/ValidationBehaviorTests.cs).
    - Blame: 572/572 lines are yours. First added in `9f5b4b8` (2026-03-26) and later touched by `59f4d8c` and `886fe99`. Spot-check ✔: `--diff-filter=A` points to `9f5b4b8`, and the test-method lines blame to it.
    - Test run (by the worker): `dotnet test` → **Passed! Failed: 0, Passed: 36, Total: 36**.
    - Example tests, one per branch:
      - Socket rule: `Check_BothNull_ReturnsCompatible`, `Check_CpuNull_ReturnsCompatible`, `Check_MatchingSockets_ReturnsCompatible`, `Check_MismatchedSockets_ReturnsProblem` (Critical) and `Check_EmptySockets_ReturnsWarning`.
      - RAM rule: `Check_MismatchedDimmType_ReturnsProblem`, `Check_FrequencyTooHigh_ReturnsProblem`, `Check_TooManyModules_ReturnsWarning`, and others.
 2. **Backtracking search with recursion, loops, early exits and an attempt-limit guard.**
-   - Code: [BuildAssembler.cs:60-110](backend/Modules/PcBuilds/PcBuilds.Infrastructure/AutoBuilder/BuildAssembler.cs#L60)
+   - Code: [BuildAssembler.cs:60-110](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/Modules/PcBuilds/PcBuilds.Infrastructure/AutoBuilder/BuildAssembler.cs#L60)
    - Commit: `32042bc`. Blame: 437/437 lines are yours.
    - Snippet:
      ```csharp
@@ -265,7 +265,7 @@
      ```
    - There is also a `switch (slot)` at line 127.
 3. **Control flow updated for a changed requirement (null or zero GPU wattage fallback).**
-   - Code: [RequiredPowerSupplyRule.cs](backend/Modules/PcBuilds/PcBuilds.Application/Compatibility/Rules/RequiredPowerSupplyRule.cs), lines ~32-42.
+   - Code: [RequiredPowerSupplyRule.cs](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/Modules/PcBuilds/PcBuilds.Application/Compatibility/Rules/RequiredPowerSupplyRule.cs), lines ~32-42.
    - Commit: `baebe02` "Some fixes" (2026-04-03), yours. Confirmed with `git show`.
    - It replaced an unconditional `summaryPower += (int)gpu.Wattage;`, which would throw on null, with:
      ```csharp
@@ -274,7 +274,7 @@
      ```
    - Why it matches: "maintain and update existing control flow … aligned with changing requirements".
 4. **Guard clause added to an existing rule.**
-   - Code: [GpuMotherboardPcleRule.cs:41-44](backend/Modules/PcBuilds/PcBuilds.Application/Compatibility/Rules/GpuMotherboardPcleRule.cs#L41)
+   - Code: [GpuMotherboardPcleRule.cs:41-44](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/Modules/PcBuilds/PcBuilds.Application/Compatibility/Rules/GpuMotherboardPcleRule.cs#L41)
    - Commit: `32042bc` added `if (gpu.PcleLane is null) return result;`.
    - Weak: the null check comes *after* a `>=` comparison on the same value, so its order is questionable.
 
@@ -304,8 +304,8 @@
 
 **Evidence:**
 1. **Global exception middleware plus custom exception types mapped to HTTP status codes.**
-   - Middleware: [GlobalExceptionHandlerMiddleware.cs:17-76](backend/PcBuilder.Api/Middleware/GlobalExceptionHandlerMiddleware.cs#L17), registered at [Program.cs:201](backend/PcBuilder.Api/Program.cs#L201).
-   - Exception types: [NotFoundException.cs](backend/PcBuilder.SharedKernel/Exceptions/NotFoundException.cs#L3), [ConflictException.cs](backend/PcBuilder.SharedKernel/Exceptions/ConflictException.cs#L3), [ForbiddenException.cs](backend/PcBuilder.SharedKernel/Exceptions/ForbiddenException.cs#L3) and [ValidationException.cs](backend/PcBuilder.SharedKernel/Exceptions/ValidationException.cs#L3).
+   - Middleware: [GlobalExceptionHandlerMiddleware.cs:17-76](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.Api/Middleware/GlobalExceptionHandlerMiddleware.cs#L17), registered at [Program.cs:201](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.Api/Program.cs#L201).
+   - Exception types: [NotFoundException.cs](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.SharedKernel/Exceptions/NotFoundException.cs#L3), [ConflictException.cs](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.SharedKernel/Exceptions/ConflictException.cs#L3), [ForbiddenException.cs](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.SharedKernel/Exceptions/ForbiddenException.cs#L3) and [ValidationException.cs](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.SharedKernel/Exceptions/ValidationException.cs#L3).
    - Commit: `9f5b4b8` (2026-03-26). `git log -S"HandleExceptionAsync"` finds only this commit, so it is the original. Spot-check ✔: middleware lines 23, 50 and 55 and `ValidationException.cs` blame to `9f5b4b8`.
    - Snippet:
      ```csharp
@@ -315,17 +315,17 @@
      ```
    - Why it matches: failures are detected, reported (`LogError` for 500, `LogWarning` for handled cases) and managed without crashing. The 500 path hides internals from the client.
 2. **Throw sites where failures are detected.**
-   - [ValidationBehavior.cs:35](backend/PcBuilder.SharedKernel/Behaviors/ValidationBehavior.cs#L35): `throw new Exceptions.ValidationException(failures.Select(f => f.ErrorMessage));`. Spot-check ✔: blames to `9f5b4b8`.
-   - [RegisterCommandHandler.cs:40](backend/Modules/Auth/Auth.Application/Handlers/RegisterCommandHandler.cs#L40): `throw new ConflictException("Email is already taken.");`. Not blamed individually.
+   - [ValidationBehavior.cs:35](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.SharedKernel/Behaviors/ValidationBehavior.cs#L35): `throw new Exceptions.ValidationException(failures.Select(f => f.ErrorMessage));`. Spot-check ✔: blames to `9f5b4b8`.
+   - [RegisterCommandHandler.cs:40](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/Modules/Auth/Auth.Application/Handlers/RegisterCommandHandler.cs#L40): `throw new ConflictException("Email is already taken.");`. Not blamed individually.
 3. **Failure-scenario tests.**
-   - Code: [ValidationBehaviorTests.cs:49-98](backend/PcBuilder.Tests/SharedKernel/ValidationBehaviorTests.cs#L49)
+   - Code: [ValidationBehaviorTests.cs:49-98](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.Tests/SharedKernel/ValidationBehaviorTests.cs#L49)
    - Commit: `9f5b4b8`.
    - Snippet: `await Assert.ThrowsAsync<ValidationException>(...); Assert.Contains("Name is required.", exception.Errors);` and `Handle_WithMultipleValidators_AggregatesErrors`.
    - Not verified: the tests were not run in this pass.
 4. **try/catch/finally in the RabbitMQ consumer**, so a bad message is logged and still acked instead of crashing the host.
-   - Code: [ScrapeResultConsumer.cs:66-73](backend/PcBuilder.Api/Services/ScrapeResultConsumer.cs#L66). Similar blocks are at lines 90, 110 and 151.
+   - Code: [ScrapeResultConsumer.cs:66-73](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.Api/Services/ScrapeResultConsumer.cs#L66). Similar blocks are at lines 90, 110 and 151.
    - Snippet: `catch (Exception ex) { _logger.LogError(ex, "Error processing scrape result message"); } finally { await channel.BasicAckAsync(ea.DeliveryTag, false); }`
-   - Also: [ProxyPool.cs:93](backend/Modules/Scraping/Scraping.Infrastructure/Services/ProxyPool.cs#L93) has `catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)` (commit `376918c`).
+   - Also: [ProxyPool.cs:93](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/Modules/Scraping/Scraping.Infrastructure/Services/ProxyPool.cs#L93) has `catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)` (commit `376918c`).
    - Not blamed individually.
 5. **Frontend try/catch** in `NotificationContext.tsx`, `PriceAlertButton.tsx`, `Topbar.tsx` and `AuthProvider.tsx`. Weak: not read and not blamed.
 
@@ -361,26 +361,26 @@
 
 **Evidence:**
 1. **ReportModal submit handler.** It prevents the default, guards against double submission, and updates success, error and close state.
-   - Code: [ReportModal.tsx:46](frontend/src/components/ReportModal/ReportModal.tsx#L46), with `<form onSubmit={handleSubmit}>` at line 99.
+   - Code: [ReportModal.tsx:46](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/frontend/src/components/ReportModal/ReportModal.tsx#L46), with `<form onSubmit={handleSubmit}>` at line 99.
    - Commits: `b7f329e`, later `7609998` and `38837d5`. Spot-check ✔: lines 47, 52 and 99 blame to `b7f329e`.
    - Snippet: `e.preventDefault(); const reason = buildReason(); if (!reason || submitting) return; setSubmitting(true) … setSuccess(true); setTimeout(() => handleClose(), 1500) … finally { setSubmitting(false) }`
    - The inputs use `onChange={(e) => setDetails(e.target.value)}` and `disabled={!canSubmit}`.
 2. **RowAlertButton click handler.** It uses `stopPropagation` and a busy guard, then toggles the subscription state.
-   - Code: [RowAlertButton.tsx:52](frontend/src/pages/PcBuildPage/RowAlertButton.tsx#L52)
+   - Code: [RowAlertButton.tsx:52](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/frontend/src/pages/PcBuildPage/RowAlertButton.tsx#L52)
    - Commits: `864b4e1`, `38837d5`. Blame: 89/89 lines are yours.
    - Snippet: `e.preventDefault(); e.stopPropagation(); if (busy) return; setBusy(true); try { if (alert) { await priceAlertService.unsubscribe(alert.id); setAlert(null);} else { … setAlert(refreshed) } } finally { setBusy(false) }`
    - Why it matches: "prevent unintended side effects". The click does not trigger the parent row, and repeat clicks are blocked while a request runs.
 3. **LoginPage submit and Google login handlers**, with error state that depends on the HTTP status.
-   - Code: [LoginPage.tsx:53](frontend/src/pages/LoginPage/LoginPage.tsx#L53)
+   - Code: [LoginPage.tsx:53](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/frontend/src/pages/LoginPage/LoginPage.tsx#L53)
    - Commits: `c991fff` "Implemented auth on frontend", `4caf186`, `623aafe`. Blame: 228/228 lines are yours.
    - Snippet: `e.preventDefault(); if (!email || !pwd) { setErr('empty'); return; } … setAuth({...}); setEmail(''); setPwd(''); navigate(from, { replace: true });`
    - Error branches: 400 → `'empty'`, 401 → `'auth'`, no response → `'server'`.
 4. **SecurityTab password forms.** The submit handler is chosen by state.
-   - Code: [SecurityTab.tsx:57](frontend/src/pages/ProfilePage/SecurityTab.tsx#L57)
+   - Code: [SecurityTab.tsx:57](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/frontend/src/pages/ProfilePage/SecurityTab.tsx#L57)
    - Commits: `21bb067`, `7609998`, `38837d5`. Blame: 258/258 lines are yours.
    - Snippet: `onSubmit={profile.hasPassword ? handleChangePassword : handleSetPassword}` and `disabled={!canSubmit || saving}`.
 5. **ForgotPasswordPage.** Weak: found by grep only, and the handler body was not read.
-   - Code: [ForgotPasswordPage.tsx](frontend/src/pages/ForgotPasswordPage/ForgotPasswordPage.tsx)
+   - Code: [ForgotPasswordPage.tsx](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/frontend/src/pages/ForgotPasswordPage/ForgotPasswordPage.tsx)
    - Commit: `3eee7fe`. Blame: yours.
 
 **Gaps:**
@@ -412,21 +412,21 @@
 1. **Auto-builder refactored into encapsulated models and focused interfaces.**
    - Commit: `32042bc` "feat: implemented basic version of autobuilder" (2026-05-10). It adds `IBuildAssembler`, `ICandidatePruner`, `ICoolerSelector`, `IPcBuildGalleryMapper` and `IScenarioPolicyProvider`, and rewrites `GreedyAutoBuilderService.cs` (218 lines changed) into a thin orchestrator. Spot-check ✔: confirmed with `git show --stat`.
    - Model records:
-     - [AssemblyContext.cs:3](backend/Modules/PcBuilds/PcBuilds.Application/AutoBuilder/Models/AssemblyContext.cs#L3)
-     - [CandidatePool.cs:5](backend/Modules/PcBuilds/PcBuilds.Application/AutoBuilder/Models/CandidatePool.cs#L5)
-     - [BudgetAllocation.cs:3](backend/Modules/PcBuilds/PcBuilds.Application/AutoBuilder/Models/BudgetAllocation.cs#L3)
-     - [SlotKind.cs:8](backend/Modules/PcBuilds/PcBuilds.Application/AutoBuilder/Models/SlotKind.cs#L8)
+     - [AssemblyContext.cs:3](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/Modules/PcBuilds/PcBuilds.Application/AutoBuilder/Models/AssemblyContext.cs#L3)
+     - [CandidatePool.cs:5](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/Modules/PcBuilds/PcBuilds.Application/AutoBuilder/Models/CandidatePool.cs#L5)
+     - [BudgetAllocation.cs:3](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/Modules/PcBuilds/PcBuilds.Application/AutoBuilder/Models/BudgetAllocation.cs#L3)
+     - [SlotKind.cs:8](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/Modules/PcBuilds/PcBuilds.Application/AutoBuilder/Models/SlotKind.cs#L8)
      - Also `ScenarioPolicy`, `BalanceBounds`, `ComfortThresholds`, `CorePairing` and `ScoredBuild`.
    - Implementations: `BuildAssembler`, `CoolerSelector`, `EfCoreCandidatePruner`, `ScenarioPolicyProvider` and `BudgetReserveCalculator`.
    - Blame: 100% `32042bc`. Spot-check ✔: `AssemblyContext.cs` lines 1-7.
    - Snippet: `public record AssemblyContext(AutoBuildRequestDto Request, ScenarioPolicy Policy, CandidatePool Pool);`
    - Why it matches: related data is grouped into cohesive records, each behaviour sits behind a clear interface, and the orchestrator is easy to extend. CLAUDE.md now documents this as the extension pattern.
 2. **Reusable compatibility pre-filter with a `PartialBuild` value object**, shared by the component listing and the auto-builder.
-   - Code: [PartialBuild.cs:5](backend/Modules/PcBuilds/PcBuilds.Application/Compatibility/PreFilter/PartialBuild.cs#L5), `IComponentCompatibilityFilter.cs` (75 lines) and `ComponentCompatibilityFilter.cs` (386 lines).
+   - Code: [PartialBuild.cs:5](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/Modules/PcBuilds/PcBuilds.Application/Compatibility/PreFilter/PartialBuild.cs#L5), `IComponentCompatibilityFilter.cs` (75 lines) and `ComponentCompatibilityFilter.cs` (386 lines).
    - Commit: `32042bc`.
    - Snippet: `public record PartialBuild(Cpu? Cpu = null, Gpu? Gpu = null, Motherboard? Motherboard = null, Ram? Ram = null, … int FanQuantity = 0);`
    - Why it matches: `GetComponentsByTypeHandler` and the auto-builder both reuse it instead of passing ad-hoc parameters.
-   - Also: [SelectedComponentsDto.cs:3](backend/Modules/PcBuilds/PcBuilds.Application/AutoBuilder/SelectedComponentsDto.cs#L3), commits `32042bc` and `d327fbb`.
+   - Also: [SelectedComponentsDto.cs:3](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/Modules/PcBuilds/PcBuilds.Application/AutoBuilder/SelectedComponentsDto.cs#L3), commits `32042bc` and `d327fbb`.
 3. **PassMark scraper base class** (template method).
    - Code: `backend/Modules/Scraping/Scraping.Infrastructure/Scrapers/PassMark/PassMarkScraperBase.cs`
    - Commit: `886fe99` "add scrapers for passmark". Blame: 100% yours.
@@ -459,7 +459,7 @@
 
 **Evidence:**
 1. **PSU connector matching with `foreach` and LINQ.**
-   - Code: [PowerSupplyGpuConnectorRule.cs:50-62](backend/Modules/PcBuilds/PcBuilds.Application/Compatibility/Rules/PowerSupplyGpuConnectorRule.cs#L50) and [ComponentCompatibilityFilter.cs:303-313](backend/Modules/PcBuilds/PcBuilds.Infrastructure/Compatibility/PreFilter/ComponentCompatibilityFilter.cs#L303)
+   - Code: [PowerSupplyGpuConnectorRule.cs:50-62](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/Modules/PcBuilds/PcBuilds.Application/Compatibility/Rules/PowerSupplyGpuConnectorRule.cs#L50) and [ComponentCompatibilityFilter.cs:303-313](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/Modules/PcBuilds/PcBuilds.Infrastructure/Compatibility/PreFilter/ComponentCompatibilityFilter.cs#L303)
    - Commits: `aa971d4` "Implemented" (2025-05-16, original) and `886fe99` (moved). The pre-filter is from `32042bc`.
    - Spot-check ✔: lines 50-62 blame to `aa971d4` and `886fe99`, both yours.
    - Snippet:
@@ -471,7 +471,7 @@
      ```
    - Note: an inner `for (int i…)` remains, because it mutates `available[i]`.
 2. **Grouping scraped price offers.**
-   - Code: [ScraperService.cs:607-621](backend/Modules/Scraping/Scraping.Infrastructure/Services/ScraperService.cs#L607)
+   - Code: [ScraperService.cs:607-621](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/Modules/Scraping/Scraping.Infrastructure/Services/ScraperService.cs#L607)
    - Commit: `1e1a48f` (2026-04-23). Blame: yours.
    - Snippet: `offersToSave.GroupBy(o => o.ComponentId).ToDictionary(g => g.Key, g => g.ToList());`
 3. **Frontend array iteration.**
@@ -482,7 +482,7 @@
    - Commit `a74841a` "implement gallery design" removes `for (let i = 0; i < 5; i++) { stars.push(<span key={i} …>) }` and adds `{SORTS.map(s => …)}` and `build.tags.slice(0, 3).map(tag => …)`. Spot-check ✔: confirmed in the `git show` diff.
    - Weak as a "refactor": the loop went away with a redesign that deleted `renderStars`.
 4. **Scraper `foreach` over GraphQL edges.**
-   - Code: [CpuScraper.cs:58](backend/Modules/Scraping/Scraping.Infrastructure/Scrapers/CpuScraper.cs#L58) (`foreach (var edge in edgesSpecs)`) and `GpuScraper.cs:133`
+   - Code: [CpuScraper.cs:58](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/Modules/Scraping/Scraping.Infrastructure/Scrapers/CpuScraper.cs#L58) (`foreach (var edge in edgesSpecs)`) and `GpuScraper.cs:133`
    - Commit: `33e246d`. Weak: routine use, not blamed individually.
 
 **Gaps:**
@@ -513,8 +513,8 @@
 
 **Evidence:**
 1. **Custom exception classes integrated via the global middleware.**
-   - Types: [ConflictException.cs](backend/PcBuilder.SharedKernel/Exceptions/ConflictException.cs), [NotFoundException.cs](backend/PcBuilder.SharedKernel/Exceptions/NotFoundException.cs), [ForbiddenException.cs](backend/PcBuilder.SharedKernel/Exceptions/ForbiddenException.cs) and [ValidationException.cs](backend/PcBuilder.SharedKernel/Exceptions/ValidationException.cs) (exposes `Errors`).
-   - Mapping: [GlobalExceptionHandlerMiddleware.cs:46](backend/PcBuilder.Api/Middleware/GlobalExceptionHandlerMiddleware.cs#L46) maps them to 404/409/403/400, with a masked 500 fallback. Handled exceptions log as warnings, unhandled ones as errors.
+   - Types: [ConflictException.cs](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.SharedKernel/Exceptions/ConflictException.cs), [NotFoundException.cs](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.SharedKernel/Exceptions/NotFoundException.cs), [ForbiddenException.cs](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.SharedKernel/Exceptions/ForbiddenException.cs) and [ValidationException.cs](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.SharedKernel/Exceptions/ValidationException.cs) (exposes `Errors`).
+   - Mapping: [GlobalExceptionHandlerMiddleware.cs:46](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.Api/Middleware/GlobalExceptionHandlerMiddleware.cs#L46) maps them to 404/409/403/400, with a masked 500 fallback. Handled exceptions log as warnings, unhandled ones as errors.
    - Commit: `9f5b4b8` (2026-03-26). Blame was verified under topic 6.
 2. **Refactor from generic to custom exceptions**, in the diff of `9f5b4b8`.
    - Spot-check ✔: confirmed with `git show 9f5b4b8`.
@@ -530,15 +530,15 @@
    - The same commit also removed controller-level `catch (Exception ex) { return StatusCode(500, …) }` and `BadRequest(new { Success = false, Message = "Build not found" })`.
    - Why it matches: "Replace generic error handling with these exceptions".
 3. **Throw sites still in use.**
-   - [RegisterCommandHandler.cs:40](backend/Modules/Auth/Auth.Application/Handlers/RegisterCommandHandler.cs#L40): `throw new ConflictException("Email is already taken.");`
-   - [ValidationBehavior.cs:35](backend/PcBuilder.SharedKernel/Behaviors/ValidationBehavior.cs#L35): `throw new Exceptions.ValidationException(...)`
+   - [RegisterCommandHandler.cs:40](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/Modules/Auth/Auth.Application/Handlers/RegisterCommandHandler.cs#L40): `throw new ConflictException("Email is already taken.");`
+   - [ValidationBehavior.cs:35](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.SharedKernel/Behaviors/ValidationBehavior.cs#L35): `throw new Exceptions.ValidationException(...)`
    - Both are from `9f5b4b8`.
 4. **Consistent use across PcBuilds handlers at the time.**
    - Commit: `fc036b9` "Added some new features" (2026-04-08).
    - It added `NotFoundException` and `ForbiddenException` throws for add comment ("You are temporarily banned from commenting."), clone, delete comment and publish build.
    - Historical: these throws were later removed (see Gaps).
 5. **Test.** Weak: it covers one of the four types.
-   - Code: [ValidationBehaviorTests.cs:50](backend/PcBuilder.Tests/SharedKernel/ValidationBehaviorTests.cs#L50), `Handle_WithInvalidInput_ThrowsValidationException`, which uses `Assert.ThrowsAsync<ValidationException>`.
+   - Code: [ValidationBehaviorTests.cs:50](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.Tests/SharedKernel/ValidationBehaviorTests.cs#L50), `Handle_WithInvalidInput_ThrowsValidationException`, which uses `Assert.ThrowsAsync<ValidationException>`.
    - Commit: `9f5b4b8`. It passes as part of the 36/36 run.
 
 **Gaps:**
@@ -578,7 +578,7 @@
 
 **Evidence:**
 1. **Structured XML doc comments on public interfaces** that explain expected behaviour, not only signatures.
-   - Code: [IComponentCompatibilityFilter.cs:5-39](backend/Modules/PcBuilds/PcBuilds.Application/Compatibility/PreFilter/IComponentCompatibilityFilter.cs#L5)
+   - Code: [IComponentCompatibilityFilter.cs:5-39](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/Modules/PcBuilds/PcBuilds.Application/Compatibility/PreFilter/IComponentCompatibilityFilter.cs#L5)
    - Commit: `32042bc` (2026-05-10). It is the file's only commit. Spot-check ✔: lines 5-12 blame to `32042bc`.
    - Snippet:
      ```csharp
@@ -589,12 +589,12 @@
      ```
    - The same commit adds `<summary>` comments to `IComponentQueryPreFilter.cs`, `PartialBuildContext.cs`, `PartialBuildIds.cs`, `SlotKind.cs`, `BuildCompatibilityReport.cs`, `CompatibilityIssue.cs`, `CompatibilityResult.cs` and `BudgetReserveCalculator.cs`. These were found by grep and are likely yours, but were not blamed individually.
 2. **Swagger/OpenAPI generation with a JWT security definition.**
-   - Code: [Program.cs:130-148](backend/PcBuilder.Api/Program.cs#L130), with `AddOpenApi()` at line 89 and `UseSwagger`/`UseSwaggerUI` at lines 191-196.
+   - Code: [Program.cs:130-148](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.Api/Program.cs#L130), with `AddOpenApi()` at line 89 and `UseSwagger`/`UseSwaggerUI` at lines 191-196.
    - Commits: `2a3dc40` (2025-03-28), with later edits in `2cd1ce3` and `2d803c8`. All yours.
    - Snippet: `options.SwaggerDoc("v1", new OpenApiInfo { Title = "PcBuilder API", Version = "v1", Description = "API documentation for PcBuilder App" });` and `options.AddSecurityDefinition("oauth2", …)`
    - Weak: close to the template default, and the leftover `SwaggerEndpoint(…, "My API v1")` label was never renamed.
 3. **README rewrite with screenshots.**
-   - File: [README.md](README.md)
+   - File: [README.md](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/README.md)
    - Commit: `6c4d5d5` "chore: update readme" (2026-06-24), +210 lines plus 13 screenshots under `docs/screenshots/`. Spot-check ✔: the commit is yours and is on `master`. It is *not* on the current `new-features` branch.
    - Contents: overview, tech-stack table, docker-compose run instructions with service ports, and a project-structure tree.
 
@@ -629,19 +629,19 @@
 
 **Evidence:**
 1. **Fluent configurations per entity, loaded by assembly scan.** It replaces inline `OnModelCreating` and data annotations.
-   - Code: [ApplicationDbContext.cs:69](backend/PcBuilder.Persistence/Data/ApplicationDbContext.cs#L69) and [CpuConfiguration.cs:7](backend/PcBuilder.Persistence/Data/EntitiesConfigurations/CpuConfiguration.cs#L7), plus about 30 more `*Configuration.cs` files.
+   - Code: [ApplicationDbContext.cs:69](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.Persistence/Data/ApplicationDbContext.cs#L69) and [CpuConfiguration.cs:7](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.Persistence/Data/EntitiesConfigurations/CpuConfiguration.cs#L7), plus about 30 more `*Configuration.cs` files.
    - Commit: `aa9737d` "Reconfigured FluentAPI" (2026-04-06), 59 files, +871/−540. It was a direct commit.
    - Spot-check ✔: line 69 blames to `aa9737d`, and the stat matches.
    - Snippet: `modelBuilder.ApplyConfigurationsFromAssembly(typeof(ApplicationDbContext).Assembly);`
    - Diff example: `-[Required] -[MaxLength(255)] public string Name` became `builder.Property(c => c.Name).IsRequired().HasMaxLength(255);`
    - It removed about 280 lines of inline `modelBuilder.Entity<…>().HasOne(…)`.
 2. **Replaced the hand-written Repository/UnitOfWork layer with `IApplicationDbContext` and MediatR handlers.**
-   - Code: [IApplicationDbContext.cs](backend/PcBuilder.SharedKernel/Persistence/IApplicationDbContext.cs), now used in 72 files.
+   - Code: [IApplicationDbContext.cs](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.SharedKernel/Persistence/IApplicationDbContext.cs), now used in 72 files.
    - Commit: `9f5b4b8`, PR #19 "Change backend architecture" (empty description).
    - Spot-check ✔: `--stat` shows `Repository.cs` (−130), `UnitOfWork.cs` (−34), `IRepository.cs` and `IUnitOfWork.cs` deleted.
    - Caveat: the commit is huge (285 files), and the individual handler rewrites inside it were not checked.
 3. **Generic query extension for filter, sort, search and pagination**, shared by all component types.
-   - Code: [QueryableExtensions.cs:9](backend/PcBuilder.SharedKernel/Filtering/QueryableExtensions.cs#L9)
+   - Code: [QueryableExtensions.cs:9](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.SharedKernel/Filtering/QueryableExtensions.cs#L9)
    - Commits: `b49ec7e` "Implemented sorting, filtering, search and pagination" (2025-05-10, +170) and `c9853d9` "Add ranged fltration". Moved later in `9f5b4b8`.
    - Snippet: `public static async Task<(IEnumerable<T> items, int totalCount)> FilterAndPageAsync<T>(this IQueryable<T> query, ResourceParameters parameters, …)`
    - Caveat: the current file has been shortened. Every commit in its history is yours, but no clean line count was taken.
@@ -678,11 +678,11 @@
 **Evidence:**
 1. **FluentValidation integrated into every module through the MediatR pipeline.**
    - There are 21 `AbstractValidator<T>` classes in Auth, PcBuilds and Moderation, all yours by blame.
-   - Each module registers them by assembly scan, e.g. [Auth DependencyInjection.cs:15](backend/Modules/Auth/Auth.Infrastructure/DependencyInjection.cs#L15): `services.AddValidatorsFromAssembly(typeof(Auth.Application.Commands.RegisterCommand).Assembly);`
-   - [ValidationBehavior.cs:35](backend/PcBuilder.SharedKernel/Behaviors/ValidationBehavior.cs#L35) throws `ValidationException`. The middleware turns that into a 400 with an `errors` array (verified under topic 6).
+   - Each module registers them by assembly scan, e.g. [Auth DependencyInjection.cs:15](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/Modules/Auth/Auth.Infrastructure/DependencyInjection.cs#L15): `services.AddValidatorsFromAssembly(typeof(Auth.Application.Commands.RegisterCommand).Assembly);`
+   - [ValidationBehavior.cs:35](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.SharedKernel/Behaviors/ValidationBehavior.cs#L35) throws `ValidationException`. The middleware turns that into a 400 with an `errors` array (verified under topic 6).
    - Commits: `9f5b4b8` and `59f4d8c`. The Moderation validators are from `b7f329e`.
 2. **Conditional business-rule validation.**
-   - Code: [ResolveReportCommandValidator.cs:14-32](backend/Modules/Moderation/Moderation.Application/Validators/ResolveReportCommandValidator.cs#L14)
+   - Code: [ResolveReportCommandValidator.cs:14-32](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/Modules/Moderation/Moderation.Application/Validators/ResolveReportCommandValidator.cs#L14)
    - Commits: `b7f329e`, with line 32 from `38837d5`.
    - Spot-check ✔: lines 15 and 19 blame to `b7f329e`, and line 32 to `38837d5`.
    - Snippet:
@@ -691,23 +691,23 @@
      RuleFor(x => x.BanDurationDays).GreaterThan(0)…LessThanOrEqualTo(365).When(x => x.Action == ReportResolutionAction.DeleteContentAndBan);
      .Must(code => WarnReasonCodes.All.Contains(code!)).When(x => x.Action == …DeleteContentAndWarn)
      ```
-   - [IssueBanCommandValidator.cs](backend/Modules/Moderation/Moderation.Application/Validators/IssueBanCommandValidator.cs) applies the same 1–365 day range and a 500-character reason limit.
+   - [IssueBanCommandValidator.cs](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/Modules/Moderation/Moderation.Application/Validators/IssueBanCommandValidator.cs) applies the same 1–365 day range and a 500-character reason limit.
 3. **Input constraints and validation of nested collections.**
-   - [RegisterCommandValidator.cs:9-23](backend/Modules/Auth/Auth.Application/Validators/RegisterCommandValidator.cs#L9): `.Matches(@"^[a-zA-Z0-9_-]+$")`, `.MaximumLength(50)`, `.EmailAddress()`, a minimum password length of 8, and uppercase/lowercase/digit regexes.
-   - [PcBuildInputDtoValidator.cs:9-31](backend/Modules/PcBuilds/PcBuilds.Application/Validators/PcBuildInputDtoValidator.cs#L9): a name regex that allows Cyrillic, `RuleForEach(x => x.Rams).SetValidator(new ComponentQuantityDtoValidator())` and `Quantity.InclusiveBetween(1, 10)`.
+   - [RegisterCommandValidator.cs:9-23](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/Modules/Auth/Auth.Application/Validators/RegisterCommandValidator.cs#L9): `.Matches(@"^[a-zA-Z0-9_-]+$")`, `.MaximumLength(50)`, `.EmailAddress()`, a minimum password length of 8, and uppercase/lowercase/digit regexes.
+   - [PcBuildInputDtoValidator.cs:9-31](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/Modules/PcBuilds/PcBuilds.Application/Validators/PcBuildInputDtoValidator.cs#L9): a name regex that allows Cyrillic, `RuleForEach(x => x.Rams).SetValidator(new ComponentQuantityDtoValidator())` and `Quantity.InclusiveBetween(1, 10)`.
    - `AddCommentCommandValidator`: `Rating.InclusiveBetween(0,5)`.
 4. **Data models refactored to enforce structured constraints.** This one is my cross-reference from the database topic, not the worker's finding.
    - Commit: `aa9737d` "Reconfigured FluentAPI" (verified under "Simplify database management").
-   - It removed `[Required]`/`[MaxLength]` annotations from the domain entities and replaced them with fluent `IsRequired()`/`HasMaxLength()` in about 30 `IEntityTypeConfiguration<T>` classes. For example, [CpuConfiguration.cs](backend/PcBuilder.Persistence/Data/EntitiesConfigurations/CpuConfiguration.cs) has 9 of these calls.
+   - It removed `[Required]`/`[MaxLength]` annotations from the domain entities and replaced them with fluent `IsRequired()`/`HasMaxLength()` in about 30 `IEntityTypeConfiguration<T>` classes. For example, [CpuConfiguration.cs](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.Persistence/Data/EntitiesConfigurations/CpuConfiguration.cs) has 9 of these calls.
    - The worker's grep missed this because it searched only under `Modules/`.
 5. **Automated tests.**
-   - [AuthValidatorTests.cs](backend/PcBuilder.Tests/Auth/AuthValidatorTests.cs) (`9f5b4b8`) has 13 `[Fact]`s:
+   - [AuthValidatorTests.cs](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.Tests/Auth/AuthValidatorTests.cs) (`9f5b4b8`) has 13 `[Fact]`s:
      - valid input
      - empty username and invalid username characters
      - invalid email
      - empty, short, no-uppercase, no-lowercase and no-digit passwords
      - `BothEmpty`, which asserts `Assert.Equal(2, result.Errors.Count)`
-   - [ValidationBehaviorTests.cs](backend/PcBuilder.Tests/SharedKernel/ValidationBehaviorTests.cs) tests the pipeline itself.
+   - [ValidationBehaviorTests.cs](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.Tests/SharedKernel/ValidationBehaviorTests.cs) tests the pipeline itself.
    - All 36 backend tests passed in an earlier run in this review.
 
 **Gaps:**
@@ -742,7 +742,7 @@
 
 **Evidence:**
 1. **docker-compose local environment.** It wires environment variables and local resources: SQL Server, RabbitMQ and Azurite, with healthchecks and `depends_on`.
-   - Code: [docker-compose.yml:61-70](docker-compose.yml#L61)
+   - Code: [docker-compose.yml:61-70](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/docker-compose.yml#L61)
    - Commits: `d1b6c4c` (2026-04-04), `76a57ea` (Azurite, `AzureStorage__*`) and `7c33c44` (second CORS origin, frontend build arg). Blame: 167/167 lines are yours.
    - Spot-check ✔: lines 55-70 blame to `d1b6c4c`, `7c33c44` and `76a57ea`.
    - Snippet:
@@ -755,7 +755,7 @@
      ```
    - Host values can override the defaults through `${VAR:-default}`.
 2. **Frontend Dockerfile and nginx template.** Build-time and runtime environment variables are applied with `envsubst`.
-   - Code: [frontend/Dockerfile:9](frontend/Dockerfile#L9) and [frontend/nginx.conf.template](frontend/nginx.conf.template)
+   - Code: [frontend/Dockerfile:9](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/frontend/Dockerfile#L9) and [frontend/nginx.conf.template](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/frontend/nginx.conf.template)
    - Commits: `7c33c44`, `aeb5200`. Blame: 34/34 and 68/68 lines are yours.
    - Snippet:
      ```dockerfile
@@ -765,10 +765,10 @@
      The template then uses `set $api_upstream ${API_UPSTREAM};`, with resolver `127.0.0.11` (Docker DNS).
    - These were iterated in PRs #24–#31 and #36–#38 ("fix nginx" and "update nginx", merged from `new-features`).
 3. **`launchSettings.json` profiles** for running without Docker. Weak: probably generated by the template and not blamed.
-   - Code: [launchSettings.json:9](backend/PcBuilder.Api/Properties/launchSettings.json#L9)
+   - Code: [launchSettings.json:9](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.Api/Properties/launchSettings.json#L9)
    - Snippet: `"ASPNETCORE_ENVIRONMENT": "Development"`, `"applicationUrl": "http://localhost:5000;https://localhost:5001"`
 4. **CI and environment-specific settings.** These are deployment config, which sits outside "local development".
-   - [.github/workflows/deploy.yml](.github/workflows/deploy.yml) (`7c33c44`, 156 lines, all yours) has `env: IMAGE_TAG: ${{ github.sha }}`.
+   - [.github/workflows/deploy.yml](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/.github/workflows/deploy.yml) (`7c33c44`, 156 lines, all yours) has `env: IMAGE_TAG: ${{ github.sha }}`.
    - `appsettings.Development.json` was edited in `4d69654`, `2e73e3d` and `76a57ea`.
 
 **Gaps:**
@@ -801,7 +801,7 @@
 
 **Evidence:**
 1. **PSU wattage defect fixed in the rule.**
-   - Code: [RequiredPowerSupplyRule.cs:33](backend/Modules/PcBuilds/PcBuilds.Application/Compatibility/Rules/RequiredPowerSupplyRule.cs#L33)
+   - Code: [RequiredPowerSupplyRule.cs:33](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/Modules/PcBuilds/PcBuilds.Application/Compatibility/Rules/RequiredPowerSupplyRule.cs#L33)
    - Commit: `baebe02` "Some fixes" (2026-04-03), yours. Also cited under control flow.
    - The old `summaryPower += (int)gpu.Wattage;` threw or miscounted when the scraped wattage was null or 0. The fix:
      ```csharp
@@ -809,12 +809,12 @@
      else if (gpu.PsuReccomended != null && gpu.PsuReccomended > 0) { summaryPower += (int)(gpu.PsuReccomended * 0.45); }
      ```
 2. **Root cause fixed at the data source**, in the same commit.
-   - Code: [DataCorrectionService.cs](backend/Modules/Scraping/Scraping.Infrastructure/Services/DataCorrectionService.cs)
+   - Code: [DataCorrectionService.cs](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/Modules/Scraping/Scraping.Infrastructure/Services/DataCorrectionService.cs)
    - Commit: `baebe02`.
    - The null-wattage lookup changed from `FirstOrDefault(...)` to `.Where(model match && Wattage != null).MinBy(g => g.Wattage)`. A new pass back-fills `PsuReccomended` from other GPUs of the same model.
    - Why it matches: it traces the rule's bad input back to incomplete scraped data, which is root-cause analysis.
 3. **Duplicate-component defect in scraping, fixed with guards and targeted logging.**
-   - Code: [ScraperService.cs](backend/Modules/Scraping/Scraping.Infrastructure/Services/ScraperService.cs)
+   - Code: [ScraperService.cs](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/Modules/Scraping/Scraping.Infrastructure/Services/ScraperService.cs)
    - Commit: `9c13fd0` "fix: fixed scraping" (2026-04-24). Spot-check ✔: the lines below are in the diff, and the commit is yours.
    - Snippet:
      ```csharp
@@ -823,7 +823,7 @@
      ```
    - Offers are remapped to a single keeper `ComponentId`.
 4. **Scrape-job cancellation fix, with logging.**
-   - Code: [Worker.cs](backend/PcBuilder.ScraperWorker/Worker.cs)
+   - Code: [Worker.cs](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.ScraperWorker/Worker.cs)
    - Commit: `376918c` "Fix cancelling of scraping" (2026-04-04).
    - It adds `ConcurrentDictionary<Guid, CancellationTokenSource> _activeJobs`, linked tokens and `catch (OperationCanceledException) when (jobCts.IsCancellationRequested && !stoppingToken.IsCancellationRequested)`, and logs "Cancelling scrape job {JobId}".
    - It is partly a feature addition rather than a pure fix.
@@ -859,11 +859,11 @@
 
 **Evidence:**
 1. **Frontend libraries added per feature, each committed with its regenerated lock file.**
-   - Blame: every dependency line in [package.json](frontend/package.json#L15) is yours.
+   - Blame: every dependency line in [package.json](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/frontend/package.json#L15) is yours.
    - Commits:
-     - `2e73e3d` "Add SignalIR for notifications…" (2026-04-18): `"@microsoft/signalr": "^10.0.0"` ([package.json:15](frontend/package.json#L15)). The lock file changed by +175/−1. Spot-check ✔: confirmed in the diff and `--stat`.
-     - `1e1a48f` "Price alerts": `"recharts": "^3.8.1"` ([package.json:25](frontend/package.json#L25)). Lock +407/−4.
-     - `38837d5` "finish localization": `i18next ^26.3.0`, `i18next-browser-languagedetector ^8.2.1` and `react-i18next ^17.0.8` ([package.json:18](frontend/package.json#L18)). Lock +97/−16. Spot-check ✔: `--stat` shows 3 lines in `package.json` and 113 in the lock file.
+     - `2e73e3d` "Add SignalIR for notifications…" (2026-04-18): `"@microsoft/signalr": "^10.0.0"` ([package.json:15](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/frontend/package.json#L15)). The lock file changed by +175/−1. Spot-check ✔: confirmed in the diff and `--stat`.
+     - `1e1a48f` "Price alerts": `"recharts": "^3.8.1"` ([package.json:25](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/frontend/package.json#L25)). Lock +407/−4.
+     - `38837d5` "finish localization": `i18next ^26.3.0`, `i18next-browser-languagedetector ^8.2.1` and `react-i18next ^17.0.8` ([package.json:18](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/frontend/package.json#L18)). Lock +97/−16. Spot-check ✔: `--stat` shows 3 lines in `package.json` and 113 in the lock file.
      - `3eee7fe`: `"@react-oauth/google": "^0.13.4"`. Lock +11.
 2. **Backend NuGet dependencies restructured per module.**
    - Commit: `9f5b4b8` (PR #19).
@@ -871,7 +871,7 @@
    - It added a test stack (xunit 2.9.3, Moq 4.20.72, coverlet 6.0.4) and moved to `Serilog.AspNetCore 10.0.0`, with `Serilog.Sinks.Seq` and `AspNetCore.HealthChecks.SqlServer`.
 3. **Later feature-driven NuGet additions.**
    - `d1b6c4c`: `RabbitMQ.Client 7.1.2` and `Microsoft.Extensions.Hosting` (ScraperWorker)
-   - `4d69654`: `Google.Apis.Auth 1.68.0` and `MailKit 4.11.0` ([Auth.Infrastructure.csproj:13](backend/Modules/Auth/Auth.Infrastructure/Auth.Infrastructure.csproj#L13))
+   - `4d69654`: `Google.Apis.Auth 1.68.0` and `MailKit 4.11.0` ([Auth.Infrastructure.csproj:13](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/Modules/Auth/Auth.Infrastructure/Auth.Infrastructure.csproj#L13))
    - `76a57ea`: `Azure.Storage.Blobs 12.23.0` and `SixLabors.ImageSharp 3.1.7`
    - `886fe99`: `FuzzySharp 2.0.2`
    - The commits are yours, but the csproj lines were not blamed individually.
@@ -963,24 +963,24 @@
 
 **Evidence:**
 1. **Multi-stage Dockerfiles for all four services.** Blame: 100% yours.
-   - [backend/PcBuilder.Api/Dockerfile:1-39](backend/PcBuilder.Api/Dockerfile#L1-L39)
+   - [backend/PcBuilder.Api/Dockerfile:1-39](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.Api/Dockerfile#L1-L39)
      - Commit: `d1b6c4c` (2026-04-04), later `76a57ea` and `7c33c44`.
      - Spot-check ✔: lines 1, 34 and 39 blame to `d1b6c4c`.
      - Stages: `FROM mcr.microsoft.com/dotnet/aspnet:9.0 AS base` with `EXPOSE 8080`, then an `sdk:9.0` build stage. It copies each csproj and runs `dotnet restore` before `COPY . .` so restore layers are cached, then runs `dotnet publish … --no-restore` and ends with `ENTRYPOINT ["dotnet", "PcBuilder.Api.dll"]`.
-   - [backend/PcBuilder.ScraperWorker/Dockerfile:1-38](backend/PcBuilder.ScraperWorker/Dockerfile#L1-L38): the same pattern on the `dotnet/runtime:9.0` base.
-   - [frontend/Dockerfile:1-34](frontend/Dockerfile#L1-L34): `node:20-alpine` (`npm ci`, build) then `nginx:alpine`, with an envsubst template and a `HEALTHCHECK`. Commits `7c33c44` and `aeb5200`.
-   - [TextModerationApi/Dockerfile:1-28](TextModerationApi/Dockerfile#L1-L28): `python:3.11-slim` with CPU-only torch, the model baked into the image (`HF_HUB_OFFLINE=1`), a `HEALTHCHECK` and a uvicorn `CMD`. The first commit was not identified.
+   - [backend/PcBuilder.ScraperWorker/Dockerfile:1-38](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.ScraperWorker/Dockerfile#L1-L38): the same pattern on the `dotnet/runtime:9.0` base.
+   - [frontend/Dockerfile:1-34](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/frontend/Dockerfile#L1-L34): `node:20-alpine` (`npm ci`, build) then `nginx:alpine`, with an envsubst template and a `HEALTHCHECK`. Commits `7c33c44` and `aeb5200`.
+   - [TextModerationApi/Dockerfile:1-28](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/TextModerationApi/Dockerfile#L1-L28): `python:3.11-slim` with CPU-only torch, the model baked into the image (`HF_HUB_OFFLINE=1`), a `HEALTHCHECK` and a uvicorn `CMD`. The first commit was not identified.
 2. **Build context hygiene and orchestration.**
-   - [.dockerignore](.dockerignore#L1-L22) excludes `**/bin`, `**/obj`, `**/node_modules`, `.env*` (keeping `!.env.example`) and `**/.venv`. There are per-service `.dockerignore` files too. Blame: yours.
-   - [docker-compose.yml](docker-compose.yml) runs SQL Server, RabbitMQ, Azurite, the API and the worker with one command (`d1b6c4c`, `76a57ea`, `7c33c44`; see the environments topic).
+   - [.dockerignore](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/.dockerignore#L1-L22) excludes `**/bin`, `**/obj`, `**/node_modules`, `.env*` (keeping `!.env.example`) and `**/.venv`. There are per-service `.dockerignore` files too. Blame: yours.
+   - [docker-compose.yml](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/docker-compose.yml) runs SQL Server, RabbitMQ, Azurite, the API and the worker with one command (`d1b6c4c`, `76a57ea`, `7c33c44`; see the environments topic).
 3. **Images build and run: CI builds, pushes and deploys them.**
-   - Code: [.github/workflows/deploy.yml:23-81](.github/workflows/deploy.yml#L23-L81)
+   - Code: [.github/workflows/deploy.yml:23-81](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/.github/workflows/deploy.yml#L23-L81)
    - Commits: `7c33c44` "implement ci/cd", `dc31341` "fix ci/cd".
    - It builds a matrix of api, scraper and frontend with `docker/build-push-action@v6`, tags each image with the git SHA and `latest`, pushes to Azure Container Registry, then runs `az containerapp update --image …:${{ env.IMAGE_TAG }}`.
    - Spot-check ✔: `gh run list` shows the last 5 Deploy runs (PRs #39–#42 and "chore: update readme", 2026-06-24) all ended in **success**. The worker saw the same for PRs #33–#42.
 4. **App startup adapted for the container runtime.**
-   - [Program.cs:87-88](backend/PcBuilder.Api/Program.cs#L87-L88): `AddHealthChecks().AddSqlServer(...)`.
-   - [Program.cs:214](backend/PcBuilder.Api/Program.cs#L214): `app.MapHealthChecks("/health");` (`9f5b4b8`).
+   - [Program.cs:87-88](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.Api/Program.cs#L87-L88): `AddHealthChecks().AddSqlServer(...)`.
+   - [Program.cs:214](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.Api/Program.cs#L214): `app.MapHealthChecks("/health");` (`9f5b4b8`).
    - Configuration comes from environment variables (`ConnectionStrings__…`, `RabbitMq__HostName`), and the nginx template proxies to `api:8080` through Docker DNS.
    - Commit `11f3de9` "fix: fix rabbitmq problem" (PR #35) made the `scrape-progress` queues `durable: true` in `ScrapeResultConsumer.cs` and `Worker.cs`, after the containers were deployed.
    - Migrations run in a separate `migrate-db` job in `deploy.yml`, not on container startup. That keeps the container startup simple.
@@ -1023,7 +1023,7 @@
    - Commit: `59f4d8c` "Changed folder structure" (2026-03-27), merged through PR #19.
    - Spot-check ✔: `git show -M` reports 264 files changed, 264 detected as renames, and only 9 insertions and 9 deletions (e.g. `{pcbuilderfrontend => frontend}/tsconfig.json`). Blame and `--follow` therefore still trace back across the move, which the earlier topics in this file relied on.
 4. **Deploys you can audit and roll back.**
-   - [.github/workflows/deploy.yml:17](.github/workflows/deploy.yml#L17) has `IMAGE_TAG: ${{ github.sha }}`. Images are tagged `…/${{ matrix.name }}:${{ env.IMAGE_TAG }}` (lines 63 and 76), so every deployed image maps to a commit and an earlier SHA can be redeployed.
+   - [.github/workflows/deploy.yml:17](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/.github/workflows/deploy.yml#L17) has `IMAGE_TAG: ${{ github.sha }}`. Images are tagged `…/${{ matrix.name }}:${{ env.IMAGE_TAG }}` (lines 63 and 76), so every deployed image maps to a commit and an earlier SHA can be redeployed.
    - Commit: `7c33c44` "implement ci/cd", yours (blamed under the environments topic).
    - Also present: `ci.yml`, `deploy-moderation.yml`, `.gitignore` (excludes `.env`) and `.gitattributes`.
 5. **Conventional-style PR titles.** Weak.
@@ -1066,8 +1066,8 @@
 
 **Evidence:**
 1. **EF Core migrations generated by `dotnet ef migrations add`**, each committed with its entity or configuration change.
-   - Folder: [Migrations/](backend/PcBuilder.Persistence/Migrations). It holds 24 migrations plus `ApplicationDbContextModelSnapshot.cs`. They have timestamped names, generated `Designer.cs` files, `/// <inheritdoc />` and `#nullable disable`.
-   - Example: [20260603192255_AddWarningReasonCode.cs](backend/PcBuilder.Persistence/Migrations/20260603192255_AddWarningReasonCode.cs#L1), with `migrationBuilder.AddColumn<string>(name: "ReasonCode", table: "Warnings", type: "nvarchar(50)", maxLength: 50, nullable: true);`
+   - Folder: [Migrations/](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.Persistence/Migrations). It holds 24 migrations plus `ApplicationDbContextModelSnapshot.cs`. They have timestamped names, generated `Designer.cs` files, `/// <inheritdoc />` and `#nullable disable`.
+   - Example: [20260603192255_AddWarningReasonCode.cs](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.Persistence/Migrations/20260603192255_AddWarningReasonCode.cs#L1), with `migrationBuilder.AddColumn<string>(name: "ReasonCode", table: "Warnings", type: "nvarchar(50)", maxLength: 50, nullable: true);`
    - Commits that pair a migration with its entity change:
      - `4d69654` (2026-04-07): `AddRolesGoogleAuthEmailVerification` with `Role.cs`, `User.cs` and `RoleConfiguration.cs`. Spot-check ✔: confirmed with `--stat`.
      - `19eed93`: `AddPcBuildPhotoUrl` with `PcBuild.cs` and `PcBuildConfiguration.cs`.
@@ -1077,8 +1077,8 @@
    - `9f5b4b8` (PR #19) adds 15 `.csproj` files and 28 lines of project entries to `backend.sln`.
    - `d1b6c4c` adds `PcBuilder.ScraperWorker.csproj` and `PcBuilder.Contracts.csproj`, with more `.sln` entries.
 3. **CLI commands in CI/CD.**
-   - [deploy.yml:121-126](.github/workflows/deploy.yml#L121) runs `dotnet ef database update --project backend/PcBuilder.Persistence --startup-project backend/PcBuilder.Api --connection "${{ secrets.SQL_CONNECTION_STRING }}"`. Commit: `7c33c44`. Blame: lines 115-128 are yours.
-   - [ci.yml:25](.github/workflows/ci.yml#L25) runs `dotnet restore backend/backend.sln`, and lines 53 and 56 run `npm run lint` and `npm run build`.
+   - [deploy.yml:121-126](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/.github/workflows/deploy.yml#L121) runs `dotnet ef database update --project backend/PcBuilder.Persistence --startup-project backend/PcBuilder.Api --connection "${{ secrets.SQL_CONNECTION_STRING }}"`. Commit: `7c33c44`. Blame: lines 115-128 are yours.
+   - [ci.yml:25](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/.github/workflows/ci.yml#L25) runs `dotnet restore backend/backend.sln`, and lines 53 and 56 run `npm run lint` and `npm run build`.
 4. **CLI workflow documented in the README.**
    - Commit: `6c4d5d5` (README lines 177-191).
    - Commands: `npm install`, `npm run dev`, `npm run build`, `npm run lint`, `dotnet ef migrations add <MigrationName>` and `dotnet ef database update`.
@@ -1112,7 +1112,7 @@
 
 **Evidence:**
 1. **JWT bearer authentication, including SignalR.**
-   - Code: [Program.cs:152-180](backend/PcBuilder.Api/Program.cs#L152)
+   - Code: [Program.cs:152-180](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.Api/Program.cs#L152)
    - Commits:
      - `2cd1ce3` initial JWT (2025-05-19, branch `add-auth`)
      - `4d69654` `ClockSkew = TimeSpan.Zero` and role claims
@@ -1123,28 +1123,28 @@
    - Snippet: `ValidateIssuerSigningKey = true, ValidateLifetime = true, ClockSkew = TimeSpan.Zero, RoleClaimType = ClaimTypes.Role`. `OnMessageReceived` accepts `access_token` from the query string only on `/hubs` paths.
 2. **Role-based and resource-ownership authorization.**
    - Commit `4d69654` added the `Role` entity, `AdminSeeder` and the migration.
-   - [AdminController.cs:16](backend/PcBuilder.Api/Controllers/AdminController.cs#L16) has `[Authorize(Roles = "Admin")]`. `[Authorize]` is on Profile, Notifications, PriceAlerts, Reports and about 10 PcBuild actions.
-   - Ownership checks return 403, e.g. [DeleteBuildCommandHandler.cs:27](backend/Modules/PcBuilds/PcBuilds.Application/Handlers/DeleteBuildCommandHandler.cs#L27): `if (build.UserId != request.UserId) return … new Error("Forbidden", "You do not have permission to delete this build.", 403)`. The same check appears in UploadBuildPhoto, DeleteBuildPhoto, PublishPcBuild, CloneBuild, DeletePriceAlert and DeleteComment.
-   - Self-privilege guards: [ChangeUserRoleCommandHandler.cs:25](backend/Modules/Moderation/Moderation.Application/Handlers/ChangeUserRoleCommandHandler.cs#L25) ("You cannot change your own role") and admins can't delete themselves.
+   - [AdminController.cs:16](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.Api/Controllers/AdminController.cs#L16) has `[Authorize(Roles = "Admin")]`. `[Authorize]` is on Profile, Notifications, PriceAlerts, Reports and about 10 PcBuild actions.
+   - Ownership checks return 403, e.g. [DeleteBuildCommandHandler.cs:27](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/Modules/PcBuilds/PcBuilds.Application/Handlers/DeleteBuildCommandHandler.cs#L27): `if (build.UserId != request.UserId) return … new Error("Forbidden", "You do not have permission to delete this build.", 403)`. The same check appears in UploadBuildPhoto, DeleteBuildPhoto, PublishPcBuild, CloneBuild, DeletePriceAlert and DeleteComment.
+   - Self-privilege guards: [ChangeUserRoleCommandHandler.cs:25](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/Modules/Moderation/Moderation.Application/Handlers/ChangeUserRoleCommandHandler.cs#L25) ("You cannot change your own role") and admins can't delete themselves.
 3. **Credential protection.**
-   - BCrypt hashing in [RegisterCommandHandler.cs:43](backend/Modules/Auth/Auth.Application/Handlers/RegisterCommandHandler.cs#L43), Login, ChangePassword, ResetPassword and SetPassword.
+   - BCrypt hashing in [RegisterCommandHandler.cs:43](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/Modules/Auth/Auth.Application/Handlers/RegisterCommandHandler.cs#L43), Login, ChangePassword, ResetPassword and SetPassword.
    - A generic `InvalidCredentials` 401 is returned for both an unknown email and a wrong password, which prevents account enumeration.
    - Email verification token with a 24-hour expiry.
-   - Single-use, expiring reset tokens: [ResetPasswordCommandHandler.cs:28-41](backend/Modules/Auth/Auth.Application/Handlers/ResetPasswordCommandHandler.cs#L28)
+   - Single-use, expiring reset tokens: [ResetPasswordCommandHandler.cs:28-41](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/Modules/Auth/Auth.Application/Handlers/ResetPasswordCommandHandler.cs#L28)
    - Refresh-token rotation (`9f5b4b8`).
    - Google ID-token validation (`4d69654`).
 4. **Rate limiting, CORS and upload guards.**
-   - Rate limiting: [Program.cs:102-117](backend/PcBuilder.Api/Program.cs#L102) (`9f5b4b8`, `9b2eba2`). Fixed-window "auth" and "scraper" limiters read their limits from config and return 429.
-   - CORS: [Program.cs:119-128](backend/PcBuilder.Api/Program.cs#L119), with an origin allow-list from config.
-   - Upload checks: [PcBuildController.cs:257-267](backend/PcBuilder.Api/Controllers/PcBuildController.cs#L257) and [ProfileController.cs:56-69](backend/PcBuilder.Api/Controllers/ProfileController.cs#L56) (`3eee7fe`) check for an empty file, cap the size (10 MB / 5 MB) and allow only jpeg, png and webp.
+   - Rate limiting: [Program.cs:102-117](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.Api/Program.cs#L102) (`9f5b4b8`, `9b2eba2`). Fixed-window "auth" and "scraper" limiters read their limits from config and return 429.
+   - CORS: [Program.cs:119-128](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.Api/Program.cs#L119), with an origin allow-list from config.
+   - Upload checks: [PcBuildController.cs:257-267](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.Api/Controllers/PcBuildController.cs#L257) and [ProfileController.cs:56-69](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.Api/Controllers/ProfileController.cs#L56) (`3eee7fe`) check for an empty file, cap the size (10 MB / 5 MB) and allow only jpeg, png and webp.
    - Uploaded images are re-encoded to WebP by ImageSharp.
 5. **Input validation and error masking** (verified under earlier topics): FluentValidation with password complexity, `ValidationBehavior`, and the global middleware that hides internals on 500.
 
 **Gaps:**
 - ⚠️ **Disabled protections.** Spot-check ✔: both lines are commented out in the current code.
-  - `//[EnableRateLimiting("auth")]` at [AuthController.cs:14](backend/PcBuilder.Api/Controllers/AuthController.cs#L14): auth endpoints have no rate limit, even though CLAUDE.md says they should.
-  - `//[Authorize(Roles = "Admin")]` at [ScraperController.cs:16](backend/PcBuilder.Api/Controllers/ScraperController.cs#L16): the scraper endpoints may not require admin rights.
-- `ValidateIssuer = false` and `ValidateAudience = false` at [Program.cs:160-161](backend/PcBuilder.Api/Program.cs#L160).
+  - `//[EnableRateLimiting("auth")]` at [AuthController.cs:14](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.Api/Controllers/AuthController.cs#L14): auth endpoints have no rate limit, even though CLAUDE.md says they should.
+  - `//[Authorize(Roles = "Admin")]` at [ScraperController.cs:16](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.Api/Controllers/ScraperController.cs#L16): the scraper endpoints may not require admin rights.
+- `ValidateIssuer = false` and `ValidateAudience = false` at [Program.cs:160-161](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.Api/Program.cs#L160).
 - Refresh tokens are stored in plain text and compared with `==`. They use local `DateTime.Now`, and there is no reuse detection.
 - No `UseHttpsRedirection` or `UseHsts`. The upload check trusts the client's `ContentType`, which is mitigated by the re-encode.
 - The SA password and the default JWT secret are committed in `docker-compose.yml` (noted under environments).
@@ -1178,7 +1178,7 @@
 
 **Evidence:**
 1. **Central route table** with nested layouts, parameterised detail pages, an auth-only group and an admin section.
-   - Code: [App.tsx:28-64](frontend/src/App.tsx#L28)
+   - Code: [App.tsx:28-64](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/frontend/src/App.tsx#L28)
    - Commits: originally `b9fcab2` (at the old `pcbuilderfrontend/` path) and `c991fff` "Implemented auth on frontend" (PR #9 `add-auth-frontend`), then extended in `3eee7fe`, `fc036b9`, `b7f329e` and `7609998`.
    - Spot-check ✔: line 37 blames to `fc036b9` and line 51 to `3eee7fe`.
    - Snippet:
@@ -1189,15 +1189,15 @@
      <Route element={<RequireAuth allowedRoles={['Admin']} />}> <Route path="admin" element={<AdminLayout />}> … users, moderation, scraping
      ```
 2. **Route guard with redirect back after login.**
-   - Code: [RequireAuth.tsx:12-20](frontend/src/components/RequireAuth.tsx#L12)
+   - Code: [RequireAuth.tsx:12-20](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/frontend/src/components/RequireAuth.tsx#L12)
    - Commits: `c991fff` and `3eee7fe`. Spot-check ✔: lines 13 and 20 blame to `3eee7fe`.
    - Snippet: `if (!auth?.accessToken) return <Navigate to="/login" state={{ from: location }} replace />;` A user without the role gets `<Navigate to="/" replace />`; otherwise `<Outlet />`.
-   - [LoginPage.tsx:41](frontend/src/pages/LoginPage/LoginPage.tsx#L41) has `const from = location.state?.from?.pathname || "/"`, and lines 64 and 87 call `navigate(from, { replace: true })`.
+   - [LoginPage.tsx:41](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/frontend/src/pages/LoginPage/LoginPage.tsx#L41) has `const from = location.state?.from?.pathname || "/"`, and lines 64 and 87 call `navigate(from, { replace: true })`.
    - Why it matches: "move between screens consistently and without errors". The user goes to login and comes back to the page they asked for.
 3. **Session-restore gate** in the route tree, so guarded routes don't redirect before the token refresh finishes.
-   - Code: [PersistLogin.tsx:5-10](frontend/src/components/PersistLogin.tsx#L5)
+   - Code: [PersistLogin.tsx:5-10](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/frontend/src/components/PersistLogin.tsx#L5)
    - Snippet: `if (isAuthInitializing) return <p>Loading...</p>; return <Outlet />;`
-   - Shells: [Layout.tsx](frontend/src/components/Layout.tsx) and [AdminLayout.tsx](frontend/src/components/AdminLayout/AdminLayout.tsx). These were not blamed line by line.
+   - Shells: [Layout.tsx](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/frontend/src/components/Layout.tsx) and [AdminLayout.tsx](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/frontend/src/components/AdminLayout/AdminLayout.tsx). These were not blamed line by line.
 4. **Navigation used in the UI.** Weak: found by grep, not blamed line by line.
    - `useNavigate`, `Link`, `NavLink` and `useParams` appear in Sidebar, Topbar, GlobalSearch, NotificationCenter, Gallery, BuildDetail, Login, Register, VerifyEmail and ForgotPassword.
 
@@ -1234,10 +1234,10 @@
 
 **Evidence:**
 1. **Custom global exception middleware, registered in the pipeline.**
-   - Code: [GlobalExceptionHandlerMiddleware.cs:17-76](backend/PcBuilder.Api/Middleware/GlobalExceptionHandlerMiddleware.cs#L17), registered at [Program.cs:201](backend/PcBuilder.Api/Program.cs#L201) with `app.UseMiddleware<GlobalExceptionHandlerMiddleware>();`
+   - Code: [GlobalExceptionHandlerMiddleware.cs:17-76](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.Api/Middleware/GlobalExceptionHandlerMiddleware.cs#L17), registered at [Program.cs:201](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.Api/Program.cs#L201) with `app.UseMiddleware<GlobalExceptionHandlerMiddleware>();`
    - Commit: `9f5b4b8`. The class was verified under the exceptions topic.
    - It maps domain exceptions to 404/409/403/400/500 for every endpoint.
-2. **Pipeline order** (spot-check ✔: all of [Program.cs:199-216](backend/PcBuilder.Api/Program.cs#L199) blames to your commits):
+2. **Pipeline order** (spot-check ✔: all of [Program.cs:199-216](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.Api/Program.cs#L199) blames to your commits):
 
    | Line | Pipeline call | Commit |
    |---|---|---|
@@ -1253,16 +1253,16 @@
    | 216 | `MapHub<NotificationHub>` | `2e73e3d` |
 
    - Why it matches: logging and the exception handler sit outermost, so they wrap CORS, the rate limiter and auth. New middleware such as localization (`38837d5`) was placed in this order without breaking endpoints.
-   - Serilog is configured at [Program.cs:31-32](backend/PcBuilder.Api/Program.cs#L31).
+   - Serilog is configured at [Program.cs:31-32](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.Api/Program.cs#L31).
 3. **MediatR pipeline behaviors.** These are request-pipeline extensions, not ASP.NET middleware.
-   - [ValidationBehavior.cs](backend/PcBuilder.SharedKernel/Behaviors/ValidationBehavior.cs) is registered at [Program.cs:51](backend/PcBuilder.Api/Program.cs#L51), *before* [CachingBehavior.cs](backend/PcBuilder.SharedKernel/Behaviors/CachingBehavior.cs) at [Program.cs:86](backend/PcBuilder.Api/Program.cs#L86). Invalid requests therefore never reach the cache.
+   - [ValidationBehavior.cs](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.SharedKernel/Behaviors/ValidationBehavior.cs) is registered at [Program.cs:51](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.Api/Program.cs#L51), *before* [CachingBehavior.cs](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.SharedKernel/Behaviors/CachingBehavior.cs) at [Program.cs:86](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.Api/Program.cs#L86). Invalid requests therefore never reach the cache.
    - Caching snippet: `if (request is not ICacheableQuery cacheableQuery) return await next();` then `TryGet`/`Set` with `CacheKey` and `CacheDuration`.
    - The original commit for `CachingBehavior` wasn't traced (only the folder move `59f4d8c` shows up).
 4. **Tests.** Weak: they cover only the MediatR validation behavior.
    - `ValidationBehaviorTests.cs` (`9f5b4b8`) uses `Assert.ThrowsAsync<ValidationException>`.
-   - CI runs it at [ci.yml:30-31](.github/workflows/ci.yml#L30) (`dotnet test …`).
-5. **Auth pipeline hook.** [Program.cs:166-177](backend/PcBuilder.Api/Program.cs#L166), `JwtBearerEvents.OnMessageReceived` (`4d69654`, `2e73e3d`), lets `/hubs` requests authenticate with a token from the query string.
-   - Client side, weak (authorship split not fully checked): [useAxiosPrivate.ts:22-50](frontend/src/hooks/useAxiosPrivate.ts#L22) attaches the Bearer token and refreshes once on 401/403 before retrying.
+   - CI runs it at [ci.yml:30-31](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/.github/workflows/ci.yml#L30) (`dotnet test …`).
+5. **Auth pipeline hook.** [Program.cs:166-177](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.Api/Program.cs#L166), `JwtBearerEvents.OnMessageReceived` (`4d69654`, `2e73e3d`), lets `/hubs` requests authenticate with a token from the query string.
+   - Client side, weak (authorship split not fully checked): [useAxiosPrivate.ts:22-50](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/frontend/src/hooks/useAxiosPrivate.ts#L22) attaches the Bearer token and refreshes once on 401/403 before retrying.
 
 **Gaps:**
 - **Not found:** tests for `GlobalExceptionHandlerMiddleware`, for `CachingBehavior` or for the pipeline order.
@@ -1291,7 +1291,7 @@
 
 **Evidence:**
 1. **Centralized exception handling.**
-   - Code: [GlobalExceptionHandlerMiddleware.cs:17-76](backend/PcBuilder.Api/Middleware/GlobalExceptionHandlerMiddleware.cs#L17)
+   - Code: [GlobalExceptionHandlerMiddleware.cs:17-76](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.Api/Middleware/GlobalExceptionHandlerMiddleware.cs#L17)
    - Commit: `9f5b4b8`. Verified under the exceptions and middleware topics.
    - Exceptions are turned into consumer responses (404/409/403/400/401, or a masked 500). Expected errors log with `LogWarning` and unexpected ones with `LogError`.
 2. **One consistent error-propagation pattern across the API.**
@@ -1300,14 +1300,14 @@
    - It is used **57 times across 8 controllers** (PcBuild 15, Admin 12, Auth 8, Profile 8, and others). Spot-check ✔: grep counts 57. In `PcBuildController`, 10 of 15 blame to `b7f329e`, and the rest to `19eed93`, `2e73e3d` and `886fe99`, all yours.
    - Why it matches: "refactor components to use consistent … error handling patterns". Business errors are propagated as values, and unexpected failures are transformed by the middleware.
 3. **Recovery strategies.**
-   - [PassMarkScraperBase.cs:10](backend/Modules/Scraping/Scraping.Infrastructure/Scrapers/PassMark/PassMarkScraperBase.cs#L10): `MaxAttempts = 3` with `FetchHtmlWithRetryAsync` (`886fe99`).
-   - [Persistence DependencyInjection.cs:15](backend/PcBuilder.Persistence/DependencyInjection.cs#L15): `EnableRetryOnFailure(maxRetryCount: 5, …)`.
+   - [PassMarkScraperBase.cs:10](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/Modules/Scraping/Scraping.Infrastructure/Scrapers/PassMark/PassMarkScraperBase.cs#L10): `MaxAttempts = 3` with `FetchHtmlWithRetryAsync` (`886fe99`).
+   - [Persistence DependencyInjection.cs:15](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.Persistence/DependencyInjection.cs#L15): `EnableRetryOnFailure(maxRetryCount: 5, …)`.
    - `ScrapeResultConsumer` logs and acks in a `finally` block (verified earlier).
    - Weak: the retry lines were not blamed individually.
 4. **The frontend uses the error shape.** Weak: repeated per page and not blamed.
-   - e.g. [PcBuildPage.tsx:375](frontend/src/pages/PcBuildPage/PcBuildPage.tsx#L375): `?.response?.data?.message || t("build.toasts.saveFailed")`
+   - e.g. [PcBuildPage.tsx:375](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/frontend/src/pages/PcBuildPage/PcBuildPage.tsx#L375): `?.response?.data?.message || t("build.toasts.saveFailed")`
 5. **README mention.** Very weak as a design note.
-   - [README.md:121](README.md#L121) (`6c4d5d5`): "Handlers always return a `Result<T>`; business errors are modeled as `Error` records rather than thrown exceptions."
+   - [README.md:121](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/README.md#L121) (`6c4d5d5`): "Handlers always return a `Result<T>`; business errors are modeled as `Error` records rather than thrown exceptions."
 
 **Gaps:**
 - **Not found:** a technical design note on error classification. CLAUDE.md has a section but is untracked.
@@ -1352,16 +1352,16 @@
    - 5 files with 36 tests, all passing. Commit `9f5b4b8` (PR #19). Blame: 572/572 lines are yours.
    - Folders `Auth/`, `Compatibility/` and `SharedKernel/` mirror the production namespaces. Each test checks one behaviour and gets a fresh instance (xUnit creates one per test). The rules under test are stateless, so there is no shared mutable state.
    - Names follow `Method_Scenario_Expected`:
-     - [CpuMotherboardSocketRuleTests.cs:12](backend/PcBuilder.Tests/Compatibility/CpuMotherboardSocketRuleTests.cs#L12): `Check_BothNull_ReturnsCompatible`, `Check_MismatchedSockets_ReturnsProblem`
-     - [ValidationBehaviorTests.cs:22](backend/PcBuilder.Tests/SharedKernel/ValidationBehaviorTests.cs#L22): `Handle_WithNoValidators_CallsNext`
-     - [AuthValidatorTests.cs:11](backend/PcBuilder.Tests/Auth/AuthValidatorTests.cs#L11): `Validate_ValidCommand_ShouldPass`
+     - [CpuMotherboardSocketRuleTests.cs:12](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.Tests/Compatibility/CpuMotherboardSocketRuleTests.cs#L12): `Check_BothNull_ReturnsCompatible`, `Check_MismatchedSockets_ReturnsProblem`
+     - [ValidationBehaviorTests.cs:22](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.Tests/SharedKernel/ValidationBehaviorTests.cs#L22): `Handle_WithNoValidators_CallsNext`
+     - [AuthValidatorTests.cs:11](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.Tests/Auth/AuthValidatorTests.cs#L11): `Validate_ValidCommand_ShouldPass`
 2. **Tests kept up to date when the production model changed.**
    - Commit: `886fe99`. `IsCompatible`/`Messages`/`CompatibilityMessageType.Problem` became `IsStrictlyCompatible`/`Issues`/`CompatibilitySeverity.Critical` (verified under test structure).
    - Weak as a refactor "for patterns": it was a mechanical change bundled into an unrelated scraper commit.
 3. **Tests run in CI and the command is documented.**
-   - [ci.yml:30-31](.github/workflows/ci.yml#L30): `dotnet test backend/PcBuilder.Tests/PcBuilder.Tests.csproj --configuration Release --no-build --verbosity normal`
-   - [README.md:183-186](README.md#L183) documents the test command.
-   - `coverlet.collector` 6.0.4 is referenced at [PcBuilder.Tests.csproj:11](backend/PcBuilder.Tests/PcBuilder.Tests.csproj#L11).
+   - [ci.yml:30-31](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/.github/workflows/ci.yml#L30): `dotnet test backend/PcBuilder.Tests/PcBuilder.Tests.csproj --configuration Release --no-build --verbosity normal`
+   - [README.md:183-186](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/README.md#L183) documents the test command.
+   - `coverlet.collector` 6.0.4 is referenced at [PcBuilder.Tests.csproj:11](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.Tests/PcBuilder.Tests.csproj#L11).
 
 **Gaps:**
 - No explicit `// Arrange / Act / Assert` sections. Spot-check ✔: 0 in every test file. The structure is implicit only.
@@ -1393,13 +1393,13 @@
 
 **Evidence:**
 1. **Tests grouped by component and folder, with setup per class.**
-   - Code: [CpuMotherboardSocketRuleTests.cs:7-9](backend/PcBuilder.Tests/Compatibility/CpuMotherboardSocketRuleTests.cs#L7), [RamMotherboardRuleTests.cs:8-10](backend/PcBuilder.Tests/Compatibility/RamMotherboardRuleTests.cs#L8) and [AuthValidatorTests.cs:6-8, 100-102](backend/PcBuilder.Tests/Auth/AuthValidatorTests.cs#L6)
+   - Code: [CpuMotherboardSocketRuleTests.cs:7-9](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.Tests/Compatibility/CpuMotherboardSocketRuleTests.cs#L7), [RamMotherboardRuleTests.cs:8-10](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.Tests/Compatibility/RamMotherboardRuleTests.cs#L8) and [AuthValidatorTests.cs:6-8, 100-102](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.Tests/Auth/AuthValidatorTests.cs#L6)
    - Commit: `9f5b4b8` (PR #19), later moved in `59f4d8c`.
    - The folders `Compatibility/`, `Auth/` and `SharedKernel/` mirror the namespaces.
    - Snippet: `public class CpuMotherboardSocketRuleTests { private readonly CpuMotherboardSocketRule _rule = new();`. xUnit creates a new instance for each test, so every test is isolated.
    - `AuthValidatorTests.cs` holds two classes (`RegisterCommandValidatorTests` and `LoginCommandValidatorTests`), each with its own `_validator`.
 2. **Private test doubles reused across tests.**
-   - Code: [ValidationBehaviorTests.cs:10-20, 62-78](backend/PcBuilder.Tests/SharedKernel/ValidationBehaviorTests.cs#L10)
+   - Code: [ValidationBehaviorTests.cs:10-20, 62-78](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.Tests/SharedKernel/ValidationBehaviorTests.cs#L10)
    - Commit: `9f5b4b8`.
    - Snippet: `private record TestRequest(string Name) : IRequest<string>;`, `private class TestRequestValidator : AbstractValidator<TestRequest>`, and `AlwaysFailValidator1`/`AlwaysFailValidator2`. All are shared by 5 tests.
 3. **Existing tests updated in place when the production API changed**, with no duplicate tests.
@@ -1412,7 +1412,7 @@
    - New severity assertions: `Assert.Equal(CompatibilitySeverity.Critical, result.Issues[0].Severity)`.
    - This was an update for renamed APIs. No tests were added for new functionality.
 4. **Test project setup.** Weak.
-   - [PcBuilder.Tests.csproj](backend/PcBuilder.Tests/PcBuilder.Tests.csproj) (`9f5b4b8`): xUnit, Moq and coverlet, with `ImplicitUsings` (a generated GlobalUsings file).
+   - [PcBuilder.Tests.csproj](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.Tests/PcBuilder.Tests.csproj) (`9f5b4b8`): xUnit, Moq and coverlet, with `ImplicitUsings` (a generated GlobalUsings file).
 
 **Gaps:**
 - **No xUnit structuring features.** Spot-check ✔: grep finds no `[Theory]`/`[InlineData]`/`[MemberData]`, no `IClassFixture`/`ICollectionFixture`/`[Collection]`, no `IAsyncLifetime`, and no `[Trait]`.
@@ -1446,7 +1446,7 @@
 
 **Evidence:**
 1. **Negative, edge-case and severity assertions on the compatibility rules.**
-   - Code: [CpuMotherboardSocketRuleTests.cs:12-78](backend/PcBuilder.Tests/Compatibility/CpuMotherboardSocketRuleTests.cs#L12) and [RamMotherboardRuleTests.cs](backend/PcBuilder.Tests/Compatibility/RamMotherboardRuleTests.cs) (mismatched DIMM type, frequency too high, different frequencies, too many modules, none present)
+   - Code: [CpuMotherboardSocketRuleTests.cs:12-78](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.Tests/Compatibility/CpuMotherboardSocketRuleTests.cs#L12) and [RamMotherboardRuleTests.cs](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.Tests/Compatibility/RamMotherboardRuleTests.cs) (mismatched DIMM type, frequency too high, different frequencies, too many modules, none present)
    - Commit: `9f5b4b8` (PR #19).
    - Snippet:
      ```csharp
@@ -1457,18 +1457,18 @@
      Assert.True(result.IsStrictlyCompatible); Assert.Equal(CompatibilitySeverity.Warning, result.Issues[0].Severity);
      ```
 2. **Assertions updated after the production model changed.**
-   - Code: [CpuMotherboardSocketRuleTests.cs:18-19](backend/PcBuilder.Tests/Compatibility/CpuMotherboardSocketRuleTests.cs#L18)
+   - Code: [CpuMotherboardSocketRuleTests.cs:18-19](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.Tests/Compatibility/CpuMotherboardSocketRuleTests.cs#L18)
    - Commit: `886fe99`. Spot-check ✔ (under test structure).
    - `Assert.Equal(CompatibilityMessageType.Problem, result.Messages[0].Type)` became `Assert.Equal(CompatibilitySeverity.Critical, result.Issues[0].Severity)`.
 3. **Error conditions on the validators, and multi-error aggregation.**
-   - Code: [AuthValidatorTests.cs:133-140](backend/PcBuilder.Tests/Auth/AuthValidatorTests.cs#L133) and [ValidationBehaviorTests.cs:49-97](backend/PcBuilder.Tests/SharedKernel/ValidationBehaviorTests.cs#L49)
+   - Code: [AuthValidatorTests.cs:133-140](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.Tests/Auth/AuthValidatorTests.cs#L133) and [ValidationBehaviorTests.cs:49-97](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.Tests/SharedKernel/ValidationBehaviorTests.cs#L49)
    - Snippets:
      - `Assert.Equal(2, result.Errors.Count)` for `BothEmpty`
      - `Assert.Contains(result.Errors, e => e.PropertyName == "Password")` for short, no-digit, no-lowercase and no-uppercase passwords
      - `await Assert.ThrowsAsync<ValidationException>(...); Assert.Contains("Name is required.", exception.Errors);`
      - aggregation: `Assert.Contains("Error 1", …); Assert.Contains("Error 2", …)`
 4. **State assertions on `Result<T>` and `Error`.**
-   - Code: [ResultTests.cs:7-57](backend/PcBuilder.Tests/SharedKernel/ResultTests.cs#L7)
+   - Code: [ResultTests.cs:7-57](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.Tests/SharedKernel/ResultTests.cs#L7)
    - Snippets: a null-value success (`Assert.Null(result.Value); Assert.Null(result.Error)`), both sides of the failure state, default status 400, a custom status code kept, and record equality.
 5. **Test results.**
    - The worker ran `dotnet test` and got **Test Run Successful. Total tests: 36, Passed: 36**.
@@ -1503,13 +1503,13 @@
 
 **Evidence:**
 1. **Realistic hardware data with edge cases in the rule tests.**
-   - Code: [RamMotherboardRuleTests.cs:23-47](backend/PcBuilder.Tests/Compatibility/RamMotherboardRuleTests.cs#L23)
+   - Code: [RamMotherboardRuleTests.cs:23-47](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.Tests/Compatibility/RamMotherboardRuleTests.cs#L23)
    - Commit: `9f5b4b8` (updated in `886fe99`). Spot-check ✔: the `DDR5`/`5600` lines blame to `9f5b4b8`. The worker had attributed these to the later commits only.
    - Snippet: `Motherboard { DimmType = "DDR5", DimmFrequency = 6000, DimmSlots = 4, DimmCapacity = 128 }` with `Ram { Type = "DDR5", Frequency = 5600, ModuleQuantity = 2, Capacity = 16 }`
    - Scenarios: DDR4-3200 mismatch, frequency above the board limit, too many modules from two kits, and mixed 5600/4800.
-   - [CpuMotherboardSocketRuleTests.cs:13-71](backend/PcBuilder.Tests/Compatibility/CpuMotherboardSocketRuleTests.cs#L13) uses real sockets `"AM5"` vs `"LGA1700"`, plus both null, CPU null and empty `""` (expects a warning).
+   - [CpuMotherboardSocketRuleTests.cs:13-71](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.Tests/Compatibility/CpuMotherboardSocketRuleTests.cs#L13) uses real sockets `"AM5"` vs `"LGA1700"`, plus both null, CPU null and empty `""` (expects a warning).
 2. **Validator inputs, each breaking exactly one rule.**
-   - Code: [AuthValidatorTests.cs:11-140](backend/PcBuilder.Tests/Auth/AuthValidatorTests.cs#L11)
+   - Code: [AuthValidatorTests.cs:11-140](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.Tests/Auth/AuthValidatorTests.cs#L11)
    - Commit: `9f5b4b8`. Spot-check ✔: line 82 (`"PASSWORD1"`).
    - Valid input: `new RegisterCommand("JohnDoe", "john@example.com", "Password1")`.
    - Invalid inputs:
@@ -1524,7 +1524,7 @@
 - **Not found:** dummy-data generators, builders or fixtures. There is no Bogus or AutoFixture, and data is repeated inline with generic names ("Test RAM", "RAM A").
 - No boundary-length data. There are no 7/8-character passwords and no 50/51-character usernames, although the validators enforce `MaximumLength(50)` and `MinimumLength(8)`. No whitespace-only inputs.
 - **Not found:** documentation of the covered scenarios. The README only gives the `dotnet test` command.
-- Seed data outside the tests is not used by them: `HasData` for roles in [RoleConfiguration.cs:18](backend/PcBuilder.Persistence/Data/EntitiesConfigurations/RoleConfiguration.cs#L18), and `AdminSeeder.cs` (`4d69654`). Neither was blamed.
+- Seed data outside the tests is not used by them: `HasData` for roles in [RoleConfiguration.cs:18](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.Persistence/Data/EntitiesConfigurations/RoleConfiguration.cs#L18), and `AdminSeeder.cs` (`4d69654`). Neither was blamed.
 
 **Excluded:** None (you are the only author).
 
@@ -1549,23 +1549,23 @@
 
 **Evidence:**
 1. **Unit tests of compatibility business rules**, covering typical flows, edge cases and errors.
-   - Tests: [CpuMotherboardSocketRuleTests.cs](backend/PcBuilder.Tests/Compatibility/CpuMotherboardSocketRuleTests.cs#L1) (5) and [RamMotherboardRuleTests.cs](backend/PcBuilder.Tests/Compatibility/RamMotherboardRuleTests.cs#L1) (6)
+   - Tests: [CpuMotherboardSocketRuleTests.cs](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.Tests/Compatibility/CpuMotherboardSocketRuleTests.cs#L1) (5) and [RamMotherboardRuleTests.cs](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.Tests/Compatibility/RamMotherboardRuleTests.cs#L1) (6)
    - Commit: `9f5b4b8` (PR #19). Blame: 100% yours.
    - Cases: null, match, mismatch (Critical) and empty socket (Warning). For RAM: DIMM type, frequency, module count and mixed frequencies.
 2. **Password-policy, validation-pipeline and `Result` tests.**
-   - [AuthValidatorTests.cs](backend/PcBuilder.Tests/Auth/AuthValidatorTests.cs#L1) (13): short password and missing uppercase/lowercase/digit, username characters, email, and the multi-error login case.
-   - [ResultTests.cs](backend/PcBuilder.Tests/SharedKernel/ResultTests.cs#L1) (8) and [ValidationBehaviorTests.cs](backend/PcBuilder.Tests/SharedKernel/ValidationBehaviorTests.cs#L1) (4).
+   - [AuthValidatorTests.cs](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.Tests/Auth/AuthValidatorTests.cs#L1) (13): short password and missing uppercase/lowercase/digit, username characters, email, and the multi-error login case.
+   - [ResultTests.cs](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.Tests/SharedKernel/ResultTests.cs#L1) (8) and [ValidationBehaviorTests.cs](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.Tests/SharedKernel/ValidationBehaviorTests.cs#L1) (4).
    - Commit: `9f5b4b8`.
 3. **Tests updated when the code changed**, which prevents regressions.
    - Commit: `886fe99` moved the rule tests to the new `IsStrictlyCompatible`/`Issues`/`Severity` model (verified under test structure).
 4. **The suite runs successfully.**
    - Run with default flags: **Passed 36, Failed 0** (about 100 ms). The tree was confirmed clean afterwards.
-   - CI runs it at [ci.yml:30-31](.github/workflows/ci.yml#L30).
+   - CI runs it at [ci.yml:30-31](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/.github/workflows/ci.yml#L30).
 5. **Design that suits testing.** Moderate: architecture rather than a commit made explicitly "for testability".
-   - Stateless rules (`CpuMotherboardSocketRule : ICompatibilityRule`, [CpuMotherboardSocketRule.cs:7](backend/Modules/PcBuilds/PcBuilds.Application/Compatibility/Rules/CpuMotherboardSocketRule.cs#L7)) are tested with a plain `new()`.
+   - Stateless rules (`CpuMotherboardSocketRule : ICompatibilityRule`, [CpuMotherboardSocketRule.cs:7](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/Modules/PcBuilds/PcBuilds.Application/Compatibility/Rules/CpuMotherboardSocketRule.cs#L7)) are tested with a plain `new()`.
    - `IApplicationDbContext` was added in the same commit as the test project (`9f5b4b8`).
    - The auto-builder was split into interfaces (`32042bc`).
-   - [IComponentCompatibilityFilter.cs:7](backend/Modules/PcBuilds/PcBuilds.Application/Compatibility/PreFilter/IComponentCompatibilityFilter.cs#L7) is documented as "pure (no side effects, no DB context)".
+   - [IComponentCompatibilityFilter.cs:7](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/Modules/PcBuilds/PcBuilds.Application/Compatibility/PreFilter/IComponentCompatibilityFilter.cs#L7) is documented as "pure (no side effects, no DB context)".
 
 **Gaps:**
 - Only 2 of the 15 rules are tested. Nothing covers the auto-builder, the handlers or the `CompatibilityChecker` aggregation.
@@ -1597,20 +1597,20 @@
 **Evidence:**
 1. **Real-time Notifications module**, integrated end to end. It meets a requirement to push notifications to one specific user.
    - Commit: `2e73e3d` "Add SignalIR for notifications…".
-   - Module entry point: `AddNotificationsModule()` in [Notifications.Infrastructure/DependencyInjection.cs](backend/Modules/Notifications/Notifications.Infrastructure/DependencyInjection.cs), which scans for MediatR handlers and validators. It is registered at [Program.cs:49](backend/PcBuilder.Api/Program.cs#L49) (line from `b7f329e`).
-   - Bridge from domain events to SignalR: [NotificationSignalRPublisher.cs](backend/PcBuilder.Api/RealTime/NotificationSignalRPublisher.cs) implements `INotificationHandler<NotificationCreatedEvent>` and calls `_hub.Clients.Group($"user-{notification.UserId}").SendAsync("notification", dto)`, so the Application layer never references SignalR. It is registered at [Program.cs:57](backend/PcBuilder.Api/Program.cs#L57).
-   - Hub: [NotificationHub.cs](backend/PcBuilder.Api/Hubs/NotificationHub.cs) is `[Authorize]` and puts each user in a `user-{id}` group. It is mapped at [Program.cs:216](backend/PcBuilder.Api/Program.cs#L216).
-   - Frontend: [NotificationContext.tsx](frontend/src/context/NotificationContext.tsx) uses `HubConnectionBuilder` and `connection.on("notification", …)`, through `useNotifications`.
+   - Module entry point: `AddNotificationsModule()` in [Notifications.Infrastructure/DependencyInjection.cs](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/Modules/Notifications/Notifications.Infrastructure/DependencyInjection.cs), which scans for MediatR handlers and validators. It is registered at [Program.cs:49](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.Api/Program.cs#L49) (line from `b7f329e`).
+   - Bridge from domain events to SignalR: [NotificationSignalRPublisher.cs](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.Api/RealTime/NotificationSignalRPublisher.cs) implements `INotificationHandler<NotificationCreatedEvent>` and calls `_hub.Clients.Group($"user-{notification.UserId}").SendAsync("notification", dto)`, so the Application layer never references SignalR. It is registered at [Program.cs:57](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.Api/Program.cs#L57).
+   - Hub: [NotificationHub.cs](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.Api/Hubs/NotificationHub.cs) is `[Authorize]` and puts each user in a `user-{id}` group. It is mapped at [Program.cs:216](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.Api/Program.cs#L216).
+   - Frontend: [NotificationContext.tsx](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/frontend/src/context/NotificationContext.tsx) uses `HubConnectionBuilder` and `connection.on("notification", …)`, through `useNotifications`.
    - Spot-check ✔: the publisher blames 46/46 to `2e73e3d`, and Program.cs lines 49 and 216 are yours. Per the worker, the hub is 18/18 and the context 138/138.
 2. **Price alerts across three modules and two processes.**
    - Commit: `1e1a48f` "Price alerts" (112 files).
-   - Controller: [PriceAlertsController.cs](backend/PcBuilder.Api/Controllers/PriceAlertsController.cs) (95/95 lines yours).
-   - Consumer: [SignalRNotificationConsumer.cs](backend/PcBuilder.Api/Services/SignalRNotificationConsumer.cs) (83/83) is a `BackgroundService` reading the durable `signalr-notifications` queue. It carries alerts from the separate ScraperWorker process (`RabbitMqNotificationPublisher`) to the same hub, and is registered at [Program.cs:84](backend/PcBuilder.Api/Program.cs#L84).
+   - Controller: [PriceAlertsController.cs](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.Api/Controllers/PriceAlertsController.cs) (95/95 lines yours).
+   - Consumer: [SignalRNotificationConsumer.cs](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.Api/Services/SignalRNotificationConsumer.cs) (83/83) is a `BackgroundService` reading the durable `signalr-notifications` queue. It carries alerts from the separate ScraperWorker process (`RabbitMqNotificationPublisher`) to the same hub, and is registered at [Program.cs:84](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.Api/Program.cs#L84).
    - It also adds EF configurations, 4 migrations and a frontend service with `PriceAlertButton` and `PriceHistoryChart`.
 3. **Client for the external moderation service, behind an interface.**
-   - Commit: `2e73e3d`. Client: [TextModerationService.cs](backend/PcBuilder.SharedKernel/Services/TextModerationService.cs) (56/56).
+   - Commit: `2e73e3d`. Client: [TextModerationService.cs](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.SharedKernel/Services/TextModerationService.cs) (56/56).
    - It calls the Python `TextModerationApi` `/predict` endpoint, maps `[JsonPropertyName("is_toxic")]`, and fails open with a log if the service is down.
-   - It is wired at [Program.cs:58-64](backend/PcBuilder.Api/Program.cs#L58) as a typed `AddHttpClient<ITextModerationService, TextModerationService>`, with `TextModeration:BaseUrl` from config and a 5 s timeout.
+   - It is wired at [Program.cs:58-64](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.Api/Program.cs#L58) as a typed `AddHttpClient<ITextModerationService, TextModerationService>`, with `TextModeration:BaseUrl` from config and a 5 s timeout.
    - Consumers are `AddCommentCommandHandler` and `PublishPcBuildCommandHandler`. The same commit removed the old `ProfanityFilterService`.
 4. **Blob storage abstraction.** Weak: not blamed.
    - `IFileStorageService` and `AzureBlobFileStorageService` (`76a57ea`) are used by the avatar and build-photo handlers in two modules.
@@ -1642,13 +1642,13 @@
 
 **Evidence:**
 1. **Compatibility rules as a strategy pattern.**
-   - 15 `ICompatibilityRule` implementations in [Rules/](backend/Modules/PcBuilds/PcBuilds.Application/Compatibility/Rules/), each registered with `AddScoped<ICompatibilityRule, …>` and aggregated by `CompatibilityChecker(IEnumerable<ICompatibilityRule> rules)` at [CompatibilityChecker.cs:9](backend/Modules/PcBuilds/PcBuilds.Application/Compatibility/CompatibilityChecker.cs#L9).
+   - 15 `ICompatibilityRule` implementations in [Rules/](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/Modules/PcBuilds/PcBuilds.Application/Compatibility/Rules/), each registered with `AddScoped<ICompatibilityRule, …>` and aggregated by `CompatibilityChecker(IEnumerable<ICompatibilityRule> rules)` at [CompatibilityChecker.cs:9](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/Modules/PcBuilds/PcBuilds.Application/Compatibility/CompatibilityChecker.cs#L9).
    - Spot-check ✔: 15 classes, and 15 registrations in `PcBuilds.Infrastructure/DependencyInjection.cs`.
    - Adding a compatibility check means adding one class, with no rework of the checker.
    - The checker and the SQL pre-filter that mirrors the rules (`32042bc`) serve the manual build page, the component listing and the auto-builder.
 2. **Pagination extracted into a shared component.**
    - Commit: `0c1f484` "Move pagination to separate component".
-   - Spot-check ✔: [Pagination.tsx](frontend/src/components/Pagination/Pagination.tsx) is 109/119 lines from `0c1f484` and 10 from `38837d5` (i18n).
+   - Spot-check ✔: [Pagination.tsx](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/frontend/src/components/Pagination/Pagination.tsx) is 109/119 lines from `0c1f484` and 10 from `38837d5` (i18n).
    - Spot-check ✔: `<Pagination` is used in **6 pages** (components, gallery, notifications, build detail and admin pages).
    - Why it matches: "refactored existing code to apply a consistent design structure" and "used in multiple features".
    - Other shared UI: `RowAlertButton` (used twice in `PartsTable` and in `CardsView`), `Modal` and `Toast`. Counts come from grep.
@@ -1662,7 +1662,7 @@
    - Rule tests go through `ICompatibilityRule.Check`, plus `ResultTests` and `ValidationBehaviorTests`.
    - `dotnet test`: Passed 36, Failed 0.
 5. **Generic filter and paging extension.** Weak for reuse.
-   - [QueryableExtensions.cs:8](backend/PcBuilder.SharedKernel/Filtering/QueryableExtensions.cs#L8), `FilterAndPageAsync<T>` (251 lines, yours).
+   - [QueryableExtensions.cs:8](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.SharedKernel/Filtering/QueryableExtensions.cs#L8), `FilterAndPageAsync<T>` (251 lines, yours).
    - It currently has **one caller** (`GetComponentsByTypeHandler`), so it is not yet reused across features.
 
 **Gaps:**
@@ -1691,7 +1691,7 @@
 
 **Evidence:**
 1. **Auto-builder business rules.**
-   - Code: [GreedyAutoBuilderService.cs:44-185](backend/Modules/PcBuilds/PcBuilds.Infrastructure/AutoBuilder/GreedyAutoBuilderService.cs#L44) and [ScenarioPolicyProvider.cs:9-33](backend/Modules/PcBuilds/PcBuilds.Infrastructure/AutoBuilder/ScenarioPolicyProvider.cs#L9)
+   - Code: [GreedyAutoBuilderService.cs:44-185](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/Modules/PcBuilds/PcBuilds.Infrastructure/AutoBuilder/GreedyAutoBuilderService.cs#L44) and [ScenarioPolicyProvider.cs:9-33](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/Modules/PcBuilds/PcBuilds.Infrastructure/AutoBuilder/ScenarioPolicyProvider.cs#L9)
    - Commit: `32042bc`. Blame: 100% yours across all 7 AutoBuilder files.
    - Rules:
      - Budget split per scenario: `[UsageScenario.Gaming] = new ScenarioPolicy(new BudgetAllocation(Cpu: 0.18, Gpu: 0.42, …), new ComfortThresholds(MinRamGb: 32, MinSsdGb: 1000, …, MinPsuW: 600), new BalanceBounds(Min: 0.8, Max: 1.6))`
@@ -1699,7 +1699,7 @@
      - Only strictly compatible builds: `if (!report.IsStrictlyCompatible) { … continue; }`
      - Edge case: a strict budget, or 5% tolerance otherwise, `.Where(b => b.Price <= request.Budget * 1.05m)` (spot-check ✔: line 155, `32042bc`)
 2. **Non-functional requirements (performance and responsiveness).**
-   - Code: [EfCoreCandidatePruner.cs:30-74](backend/Modules/PcBuilds/PcBuilds.Infrastructure/AutoBuilder/EfCoreCandidatePruner.cs#L30), [BuildAssembler.cs:94-99](backend/Modules/PcBuilds/PcBuilds.Infrastructure/AutoBuilder/BuildAssembler.cs#L94) and [GreedyAutoBuilderService.cs:20-21](backend/Modules/PcBuilds/PcBuilds.Infrastructure/AutoBuilder/GreedyAutoBuilderService.cs#L20)
+   - Code: [EfCoreCandidatePruner.cs:30-74](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/Modules/PcBuilds/PcBuilds.Infrastructure/AutoBuilder/EfCoreCandidatePruner.cs#L30), [BuildAssembler.cs:94-99](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/Modules/PcBuilds/PcBuilds.Infrastructure/AutoBuilder/BuildAssembler.cs#L94) and [GreedyAutoBuilderService.cs:20-21](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/Modules/PcBuilds/PcBuilds.Infrastructure/AutoBuilder/GreedyAutoBuilderService.cs#L20)
    - Candidates are pruned in SQL against a per-slot price cap (`budget * alloc * BudgetHeadroom`).
    - The search is bounded (`MaxBacktrackAttempts = 200`), stops early at `TargetBuilds = 5`, and honours cancellation with `ct.ThrowIfCancellationRequested()`.
    - DbContext queries run in sequence, with the reason given in a comment.
@@ -1708,10 +1708,10 @@
      - `IssueCodes.InvalidFormFactor` (400)
      - `BudgetTooLowForScenario` (spot-check ✔: line 72)
      - `NoCompatibleBuildFound`, "No build within budget. Consider raising the budget or disabling strict budget mode." (lines 140 and 163)
-   - [PcBuildController.cs:232-239](backend/PcBuilder.Api/Controllers/PcBuildController.cs#L232) maps the result to a status code.
-   - Frontend: [AutoBuilderPanel.tsx:138-160](frontend/src/pages/PcBuildPage/AutoBuilderPanel.tsx#L138) (`d327fbb`) checks the budget (`budget <= 0` gives `autoBuilder.invalidBudget`), shows a loading state and displays the server message.
+   - [PcBuildController.cs:232-239](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.Api/Controllers/PcBuildController.cs#L232) maps the result to a status code.
+   - Frontend: [AutoBuilderPanel.tsx:138-160](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/frontend/src/pages/PcBuildPage/AutoBuilderPanel.tsx#L138) (`d327fbb`) checks the budget (`budget <= 0` gives `autoBuilder.invalidBudget`), shows a loading state and displays the server message.
 4. **Integration with the existing system.**
-   - The generated build goes through the same `CompatibilityChecker` as manual builds (`_checker.CheckAll(build)`) and comes back as the shared gallery DTO (`_mapper.ToGalleryDto`). [AutoBuildCommandHandler.cs](backend/Modules/PcBuilds/PcBuilds.Application/Handlers/AutoBuildCommandHandler.cs) is a thin MediatR command.
+   - The generated build goes through the same `CompatibilityChecker` as manual builds (`_checker.CheckAll(build)`) and comes back as the shared gallery DTO (`_mapper.ToGalleryDto`). [AutoBuildCommandHandler.cs](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/Modules/PcBuilds/PcBuilds.Application/Handlers/AutoBuildCommandHandler.cs) is a thin MediatR command.
    - Screenshots `docs/screenshots/03-autobuilder-*.png` exist (weak).
 
 **Gaps:**
@@ -1746,7 +1746,7 @@
 
 **Evidence:**
 1. **Public gallery query: filters, paging, then projection to DTOs.**
-   - Code: [GetPublicBuildsQueryHandler.cs:25-124](backend/Modules/PcBuilds/PcBuilds.Application/Handlers/GetPublicBuildsQueryHandler.cs#L25)
+   - Code: [GetPublicBuildsQueryHandler.cs:25-124](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/Modules/PcBuilds/PcBuilds.Application/Handlers/GetPublicBuildsQueryHandler.cs#L25)
    - Commits: `fc036b9` (initial), `b7f329e` (PR #22), `90ef3fa` (PR #23: filters, search, paging), `a74841a` (PR #32) and `38837d5`.
    - Spot-check ✔: the `IsPublished` filter blames to `fc036b9` and the `PublishedAt` ordering to `90ef3fa`.
    - Query steps:
@@ -1755,19 +1755,19 @@
      - a second query projects `new PcBuildGalleryDto { …, Username = b.User.Username, ComponentCount = …, CommentCount = b.Reviews.Count, Socket = b.Cpu.Socket }`
    - Why it matches: it returns only published builds and only the DTO fields. The page of IDs comes first, then the projection, and counts are computed in SQL.
 2. **Fetch one build with its related components.**
-   - Code: [GetBuildByIdQueryHandler.cs:23-38](backend/Modules/PcBuilds/PcBuilds.Application/Handlers/GetBuildByIdQueryHandler.cs#L23)
+   - Code: [GetBuildByIdQueryHandler.cs:23-38](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/Modules/PcBuilds/PcBuilds.Application/Handlers/GetBuildByIdQueryHandler.cs#L23)
    - Commits: `9f5b4b8`, `fc036b9`, `b7f329e`, `11b24c6`.
    - Snippet: `.Include(b => b.Cpu)…Include(b => b.PcBuild_Rams).ThenInclude(r => r.Ram)…FirstOrDefaultAsync(b => b.Id == request.PcBuildId)`, then `Error("NotFound", …, 404)` if nothing is found.
 3. **A user's notifications, with an unread filter and paging.**
-   - Code: [GetNotificationsQueryHandler.cs:24-45](backend/Modules/Notifications/Notifications.Application/Handlers/GetNotificationsQueryHandler.cs#L24)
+   - Code: [GetNotificationsQueryHandler.cs:24-45](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/Modules/Notifications/Notifications.Application/Handlers/GetNotificationsQueryHandler.cs#L24)
    - Commit: `b7f329e`.
    - Snippet: `.Where(n => n.UserId == request.UserId)`, `if (request.OnlyUnread == true) query = query.Where(n => !n.IsRead)`, `CountAsync`, then `OrderByDescending(n => n.CreatedAt).Skip().Take()`.
 4. **Price history over a time range.**
-   - Code: [GetPriceHistoryHandler.cs:25-38](backend/Modules/Components/Components.Application/Handlers/GetPriceHistoryHandler.cs#L25)
+   - Code: [GetPriceHistoryHandler.cs:25-38](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/Modules/Components/Components.Application/Handlers/GetPriceHistoryHandler.cs#L25)
    - Commit: `1e1a48f`.
    - Snippet: `.Where(p => p.ComponentId == request.Id && p.ComponentType == request.ComponentType)`, then `SnapshotDate >= cutoff`, then `.OrderBy(p => p.SnapshotDate)`.
 5. **Lightweight projection for global search.**
-   - Code: [GlobalSearchQueryHandler.cs:37-55](backend/PcBuilder.Api/Search/GlobalSearchQueryHandler.cs#L37)
+   - Code: [GlobalSearchQueryHandler.cs:37-55](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.Api/Search/GlobalSearchQueryHandler.cs#L37)
    - Commit: `90ef3fa`.
    - It selects only Id and Name: `.Select(b => new NameEntry(b.Id, b.Name))`, plus a generic `EF.Property<Guid>(e,"Id")` for the 10 component tables.
    - Also cited under earlier topics: the `EfCoreCandidatePruner` predicates, `ComponentCompatibilityFilter`, and the lookups in `GetUserPriceAlertsHandler` and `GetAdminActivityQueryHandler`.
@@ -1806,17 +1806,17 @@
 1. **Price-tracking tables, unique composite indexes and a data back-fill.**
    - Commit: `1e1a48f` (2026-04-23).
    - Migrations: `AddPriceHistoryAndHotlineUrl`, `AddPriceAlertSubscriptions` and `AddInitialPriceToPriceAlertSubscription`.
-   - [PriceHistoryEntryConfiguration.cs:16](backend/PcBuilder.Persistence/Data/EntitiesConfigurations/PriceHistoryEntryConfiguration.cs#L16): `HasIndex(p => new { p.ComponentId, p.ComponentType, p.SnapshotDate }).IsUnique();`
-   - [PriceAlertSubscriptionConfiguration.cs:22](backend/PcBuilder.Persistence/Data/EntitiesConfigurations/PriceAlertSubscriptionConfiguration.cs#L22): a unique `(UserId, ComponentId, ComponentType)` index and a lookup index on `(ComponentId, ComponentType)`.
-   - [AddInitialPriceToPriceAlertSubscription.cs:22](backend/PcBuilder.Persistence/Migrations/20260422120000_AddInitialPriceToPriceAlertSubscription.cs#L22): `AddColumn … defaultValue: 0m` then `migrationBuilder.Sql("UPDATE [PriceAlertSubscriptions] SET [InitialPrice] = [LastNotifiedPrice];");`. Spot-check ✔: the UPDATE blames to `1e1a48f`.
+   - [PriceHistoryEntryConfiguration.cs:16](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.Persistence/Data/EntitiesConfigurations/PriceHistoryEntryConfiguration.cs#L16): `HasIndex(p => new { p.ComponentId, p.ComponentType, p.SnapshotDate }).IsUnique();`
+   - [PriceAlertSubscriptionConfiguration.cs:22](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.Persistence/Data/EntitiesConfigurations/PriceAlertSubscriptionConfiguration.cs#L22): a unique `(UserId, ComponentId, ComponentType)` index and a lookup index on `(ComponentId, ComponentType)`.
+   - [AddInitialPriceToPriceAlertSubscription.cs:22](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.Persistence/Migrations/20260422120000_AddInitialPriceToPriceAlertSubscription.cs#L22): `AddColumn … defaultValue: 0m` then `migrationBuilder.Sql("UPDATE [PriceAlertSubscriptions] SET [InitialPrice] = [LastNotifiedPrice];");`. Spot-check ✔: the UPDATE blames to `1e1a48f`.
    - Why it matches: existing rows are given correct values, which preserves data correctness.
 2. **Roles and Google-auth schema, with a filtered unique index.**
    - Commit: `4d69654`, migration `AddRolesGoogleAuthEmailVerification`.
    - It creates `Roles` and `UserRoles` and adds `GoogleId`, `IsEmailVerified` and `EmailVerification*` with `defaultValue: false` or `""`.
-   - [UserConfiguration.cs:31](backend/PcBuilder.Persistence/Data/EntitiesConfigurations/UserConfiguration.cs#L31): `HasIndex(u => u.GoogleId).IsUnique().HasFilter("[GoogleId] IS NOT NULL");`. Spot-check ✔: blames to `4d69654`.
+   - [UserConfiguration.cs:31](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.Persistence/Data/EntitiesConfigurations/UserConfiguration.cs#L31): `HasIndex(u => u.GoogleId).IsUnique().HasFilter("[GoogleId] IS NOT NULL");`. Spot-check ✔: blames to `4d69654`.
 3. **PassMark columns and indexes, with queries updated in the same commit.**
    - Commit: `886fe99`, migration `AddPassMarkScoreToCpuGpu` (`defaultValue: 0`).
-   - Indexes: `HasIndex(c => c.PassMarkScore)` in [CpuConfiguration.cs:38](backend/PcBuilder.Persistence/Data/EntitiesConfigurations/CpuConfiguration.cs#L38) and `GpuConfiguration.cs:36`.
+   - Indexes: `HasIndex(c => c.PassMarkScore)` in [CpuConfiguration.cs:38](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.Persistence/Data/EntitiesConfigurations/CpuConfiguration.cs#L38) and `GpuConfiguration.cs:36`.
    - Updated in the same commit: `CheckCompatibilityQueryHandler` (+46), `AutoBuildCommandHandler` (+20) and a new `PassMarkUpdateJobHandler`. The bottleneck rule treats 0 as "no data".
 4. **New columns used by handlers in the same commit.**
    - Commit: `38837d5`, migrations `AddUserPreferredLanguage` and `AddWarningReasonCode`.
@@ -1829,9 +1829,9 @@
    - `8820b80`: 10 `RenameColumn` and 17 `DropColumn`.
    - `baebe02`: `IsModular` replaced by `Modularity`.
    - `68c2341` FixMotherboardTablesNames: renames the join tables and re-creates the PKs and FKs.
-   - `b7f329e`: Notifications, Reports, ScrapeJobs and Warnings, with 10 indexes, e.g. `HasIndex(n => new { n.UserId, n.IsRead })` at [NotificationConfiguration.cs:30](backend/PcBuilder.Persistence/Data/EntitiesConfigurations/NotificationConfiguration.cs#L30).
+   - `b7f329e`: Notifications, Reports, ScrapeJobs and Warnings, with 10 indexes, e.g. `HasIndex(n => new { n.UserId, n.IsRead })` at [NotificationConfiguration.cs:30](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.Persistence/Data/EntitiesConfigurations/NotificationConfiguration.cs#L30).
    - `7609998`: `AdminActivityLogs` with indexes.
-   - Migrations are applied by the `migrate-db` job in [deploy.yml:86](.github/workflows/deploy.yml#L86), and the API deploy `needs: migrate-db`. The Deploy runs for PRs #33–#42 succeeded (verified under containerization).
+   - Migrations are applied by the `migrate-db` job in [deploy.yml:86](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/.github/workflows/deploy.yml#L86), and the API deploy `needs: migrate-db`. The Deploy runs for PRs #33–#42 succeeded (verified under containerization).
 
 **Gaps:**
 - **Not found:** views. There is no `ToView`, `HasNoKey` or view DDL.
@@ -1861,12 +1861,12 @@
 
 **Evidence:** (weak, related only)
 1. **Admin account seeder.** It reads its values from config, is idempotent and runs at startup.
-   - Code: [AdminSeeder.cs:9](backend/PcBuilder.Api/Services/AdminSeeder.cs#L9), called from [Program.cs:185](backend/PcBuilder.Api/Program.cs#L185)
+   - Code: [AdminSeeder.cs:9](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.Api/Services/AdminSeeder.cs#L9), called from [Program.cs:185](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.Api/Program.cs#L185)
    - Commit: `4d69654`. Spot-check ✔: 49/49 lines blame to `4d69654`.
    - Snippet: `var email = configuration["AdminSeed:Email"]; … if (existingUser != null) return;`. The password comes from config and is redacted here.
    - It creates one verified Admin user, which is bootstrap data, not a test dataset.
 2. **Role reference data.**
-   - Code: [RoleConfiguration.cs:18](backend/PcBuilder.Persistence/Data/EntitiesConfigurations/RoleConfiguration.cs#L18)
+   - Code: [RoleConfiguration.cs:18](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.Persistence/Data/EntitiesConfigurations/RoleConfiguration.cs#L18)
    - Commit: `4d69654`.
    - Snippet: `builder.HasData(new Role { Id = 1, Name = "User" }, new Role { Id = 2, Name = "Admin" });`
 
@@ -1905,7 +1905,7 @@
 
 **Evidence:**
 1. **Server-side `GroupBy` and `Count`** for the admin users screen (warnings per user).
-   - Code: [GetAdminUsersQueryHandler.cs:46-50](backend/Modules/Moderation/Moderation.Application/Handlers/GetAdminUsersQueryHandler.cs#L46)
+   - Code: [GetAdminUsersQueryHandler.cs:46-50](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/Modules/Moderation/Moderation.Application/Handlers/GetAdminUsersQueryHandler.cs#L46)
    - Commit: `b7f329e` (PR #22). Spot-check ✔: lines 46-50 blame to `b7f329e`.
    - Snippet:
      ```csharp
@@ -1918,16 +1918,16 @@
    - The page itself is ordered with `.OrderByDescending(u => u.CreatedAt).Skip().Take()`.
    - Edge case: users with no warnings get `warningCounts.GetValueOrDefault(u.Id, 0)`.
 2. **Server-side `AverageAsync`** for build ratings.
-   - Code: [AddCommentCommandHandler.cs:74-78](backend/Modules/PcBuilds/PcBuilds.Application/Handlers/AddCommentCommandHandler.cs#L74)
+   - Code: [AddCommentCommandHandler.cs:74-78](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/Modules/PcBuilds/PcBuilds.Application/Handlers/AddCommentCommandHandler.cs#L74)
    - Commit: `7435d91` "feat: add reviews and pcbuild ratings". Spot-check ✔.
    - Snippet: `.Where(r => r.PcBuildId == …).AverageAsync(r => r.Rating)` then `Math.Round(avgRating, 2)`.
-   - Empty-set edge case: the delete paths ([DeleteCommentCommandHandler.cs:45](backend/Modules/PcBuilds/PcBuilds.Application/Handlers/DeleteCommentCommandHandler.cs#L45) and `AdminDeleteReviewCommandHandler.cs:52`) guard against an empty list before averaging.
+   - Empty-set edge case: the delete paths ([DeleteCommentCommandHandler.cs:45](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/Modules/PcBuilds/PcBuilds.Application/Handlers/DeleteCommentCommandHandler.cs#L45) and `AdminDeleteReviewCommandHandler.cs:52`) guard against an empty list before averaging.
 3. **Ordering on several keys in SQL.**
-   - Code: [EfCoreCandidatePruner.cs:114-116](backend/Modules/PcBuilds/PcBuilds.Infrastructure/AutoBuilder/EfCoreCandidatePruner.cs#L114)
+   - Code: [EfCoreCandidatePruner.cs:114-116](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/Modules/PcBuilds/PcBuilds.Infrastructure/AutoBuilder/EfCoreCandidatePruner.cs#L114)
    - Commit: `32042bc`.
    - Snippet: `.OrderByDescending(p => p.Wattage).ThenBy(p => p.AveragePrice).Take(TopN * 5)`, with more `ThenBy(AveragePrice)` tie-breaks at lines 155, 159, 178 and 194.
 4. **Ordering by business priority.** In memory.
-   - Code: [CheckCompatibilityQueryHandler.cs:110-116](backend/Modules/PcBuilds/PcBuilds.Application/Handlers/CheckCompatibilityQueryHandler.cs#L110)
+   - Code: [CheckCompatibilityQueryHandler.cs:110-116](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/Modules/PcBuilds/PcBuilds.Application/Handlers/CheckCompatibilityQueryHandler.cs#L110)
    - Commit: `886fe99`.
    - It sorts by severity rank (Critical=0, Warning=1, Info=2), then `.ThenBy(r => r.FitnessScore)`.
 5. Already cited elsewhere:
@@ -1965,7 +1965,7 @@
 
 **Evidence:**
 1. **Delete behaviour chosen per foreign key.**
-   - Code: [PcBuildConfiguration.cs:26-90](backend/PcBuilder.Persistence/Data/EntitiesConfigurations/PcBuildConfiguration.cs#L26) (13 `OnDelete` calls) and [PcBuildRamConfiguration.cs:13-26](backend/PcBuilder.Persistence/Data/EntitiesConfigurations/PcBuildRamConfiguration.cs#L13), plus the Fan, HDD and SSD join tables.
+   - Code: [PcBuildConfiguration.cs:26-90](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.Persistence/Data/EntitiesConfigurations/PcBuildConfiguration.cs#L26) (13 `OnDelete` calls) and [PcBuildRamConfiguration.cs:13-26](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.Persistence/Data/EntitiesConfigurations/PcBuildRamConfiguration.cs#L13), plus the Fan, HDD and SSD join tables.
    - Commit: `aa9737d`. Blame: 73/73 lines are yours.
    - Choices:
      - User → builds: `Cascade`, so deleting a user deletes their builds.
@@ -1974,20 +1974,20 @@
      - Join entities carry a payload: `public int Quantity { get; set; } = 1;` in `PcBuild_Ram`.
    - The likely reason is to avoid SQL Server's multiple-cascade-path errors across many component FKs. That reason is inferred from the code; no commit or PR says so.
 2. **Constraints in the database: a check constraint and decimal precision.**
-   - Code: [CpuCoolerConfiguration.cs:11](backend/PcBuilder.Persistence/Data/EntitiesConfigurations/CpuCoolerConfiguration.cs#L11): `HasCheckConstraint("CHK_CpuCooler_Type", "Type IN ('Air', 'Water')")`
+   - Code: [CpuCoolerConfiguration.cs:11](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.Persistence/Data/EntitiesConfigurations/CpuCoolerConfiguration.cs#L11): `HasCheckConstraint("CHK_CpuCooler_Type", "Type IN ('Air', 'Water')")`
    - The constraint was first added in `e5a1eaa` (2025-04-13). Spot-check ✔: the current line blames to `aa9737d`.
-   - `HasPrecision(18, 2)` is on every Price column, with `(3,2)` for ratings ([PcBuildConfiguration.cs:22-25](backend/PcBuilder.Persistence/Data/EntitiesConfigurations/PcBuildConfiguration.cs#L22)) and `(5,2)` for alert percentages ([PriceAlertSubscriptionConfiguration.cs:14-20](backend/PcBuilder.Persistence/Data/EntitiesConfigurations/PriceAlertSubscriptionConfiguration.cs#L14)).
+   - `HasPrecision(18, 2)` is on every Price column, with `(3,2)` for ratings ([PcBuildConfiguration.cs:22-25](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.Persistence/Data/EntitiesConfigurations/PcBuildConfiguration.cs#L22)) and `(5,2)` for alert percentages ([PriceAlertSubscriptionConfiguration.cs:14-20](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.Persistence/Data/EntitiesConfigurations/PriceAlertSubscriptionConfiguration.cs#L14)).
    - Related, verified under the previous topic: unique composite and filtered indexes, and the `InitialPrice` back-fill SQL (`1e1a48f`).
 3. **A rename migration that keeps the data.**
-   - Code: [FixMotherboardTablesNames.cs](backend/PcBuilder.Persistence/Migrations/20260508171120_FixMotherboardTablesNames.cs), commit `68c2341`.
+   - Code: [FixMotherboardTablesNames.cs](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.Persistence/Migrations/20260508171120_FixMotherboardTablesNames.cs), commit `68c2341`.
    - It drops the PKs and FKs, then uses `RenameTable` (RearPorts → MotherboardRearPorts, PcleSlots, M2Slots, InnerPorts, CpuPowerConnectors), then re-adds the keys.
    - Spot-check ✔: 10 `RenameTable` calls (Up and Down) and **0 `DropTable`**, so the rows were kept.
 4. **Schema changes made together with the entity and scraper changes.**
    - `7fa209d` `AddLocalizedDescriptions`: `AlterColumn` from `nvarchar(3000)` nullable to `nvarchar(max)` not null, default `"{}"`, on every component table. The entity became `LocalizedDescription`.
    - `baebe02` `ChangePowerSupplyTable`: `IsModular` (bool) became `Modularity` (string, default `""`). The scraper was updated in the same commit.
 5. **Data-consistency repair and a database health check.**
-   - [DataCorrectionService.cs](backend/Modules/Scraping/Scraping.Infrastructure/Services/DataCorrectionService.cs) (`aa971d4`, `baebe02`) fills null GPU wattage and PSU values from other rows of the same model.
-   - [Program.cs:87-88](backend/PcBuilder.Api/Program.cs#L87) has `AddHealthChecks().AddSqlServer(...)` (`9f5b4b8`), which checks connectivity only.
+   - [DataCorrectionService.cs](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/Modules/Scraping/Scraping.Infrastructure/Services/DataCorrectionService.cs) (`aa971d4`, `baebe02`) fills null GPU wattage and PSU values from other rows of the same model.
+   - [Program.cs:87-88](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.Api/Program.cs#L87) has `AddHealthChecks().AddSqlServer(...)` (`9f5b4b8`), which checks connectivity only.
 
 **Gaps:**
 - ⚠️ **Migrations that may have lost data.** Spot-check ✔: neither migration has a `Sql(` back-fill.
@@ -2011,40 +2011,40 @@
 
 | Topic | Verdict | Best artifact |
 |---|---|---|
-| Manage collections of data using language; `key`, `trainee` | Covered | [UpdateBuildCommandHandler.cs:107-134](backend/Modules/PcBuilds/PcBuilds.Application/Handlers/UpdateBuildCommandHandler.cs#L107) (`9f5b4b8`) |
-| Store, reuse, and operate on basic data types; `key`, `trainee` | Covered | [EfCoreCandidatePruner.cs:74](backend/Modules/PcBuilds/PcBuilds.Infrastructure/AutoBuilder/EfCoreCandidatePruner.cs#L74) (`32042bc`) |
-| Use and maintain language operators and comments; `key`, `trainee` | Covered | [BuildAssembler.cs:59-110](backend/Modules/PcBuilds/PcBuilds.Infrastructure/AutoBuilder/BuildAssembler.cs#L59) (`32042bc`) |
-| Use basic structures for storing and reusing information; `key`, `trainee` | Covered | [GetUserPriceAlertsHandler.cs:28-115](backend/Modules/Components/Components.Application/Handlers/GetUserPriceAlertsHandler.cs#L28) (`1e1a48f`) |
-| Apply and maintain control flow structures; `key`, `junior` | Partially covered | [CpuMotherboardSocketRuleTests.cs](backend/PcBuilder.Tests/Compatibility/CpuMotherboardSocketRuleTests.cs) (`9f5b4b8`, 36/36 tests pass) + [BuildAssembler.cs:60-110](backend/Modules/PcBuilds/PcBuilds.Infrastructure/AutoBuilder/BuildAssembler.cs#L60) |
-| Handle exceptions using language capabilities; `key`, `junior` | Partially covered | [GlobalExceptionHandlerMiddleware.cs:17-76](backend/PcBuilder.Api/Middleware/GlobalExceptionHandlerMiddleware.cs#L17) (`9f5b4b8`) |
-| Handle user interaction with events handlers; `junior` | Partially covered | [ReportModal.tsx:46](frontend/src/components/ReportModal/ReportModal.tsx#L46) (`b7f329e`) |
-| Reuse and encapsulate related data and behavior; `key`, `junior` | Partially covered | Auto-builder interface/model split, `32042bc` ([AssemblyContext.cs](backend/Modules/PcBuilds/PcBuilds.Application/AutoBuilder/Models/AssemblyContext.cs#L3)) |
-| Use built-in iterators to traverse through different types of collections; `key`, `junior` | Partially covered | [PowerSupplyGpuConnectorRule.cs:50-62](backend/Modules/PcBuilds/PcBuilds.Application/Compatibility/Rules/PowerSupplyGpuConnectorRule.cs#L50) (`aa971d4`) |
-| Create and use custom exceptions; `middle` | Partially covered | `9f5b4b8` diff (KeyNotFoundException → NotFoundException/ForbiddenException) + [GlobalExceptionHandlerMiddleware.cs:46](backend/PcBuilder.Api/Middleware/GlobalExceptionHandlerMiddleware.cs#L46) |
-| Generate documentation through tools or libraries; `key`, `middle` | Partially covered | [IComponentCompatibilityFilter.cs:5-39](backend/Modules/PcBuilds/PcBuilds.Application/Compatibility/PreFilter/IComponentCompatibilityFilter.cs#L5) (`32042bc`) + README `6c4d5d5` |
-| Simplify database management using libraries; `key`, `middle` | Partially covered | `aa9737d` fluent-config refactor ([ApplicationDbContext.cs:69](backend/PcBuilder.Persistence/Data/ApplicationDbContext.cs#L69)) + `9f5b4b8` Repository/UoW removal |
-| Validate data with tools and libraries; `middle` | Covered (edge-case tests partial) | [ResolveReportCommandValidator.cs:14-32](backend/Modules/Moderation/Moderation.Application/Validators/ResolveReportCommandValidator.cs#L14) (`b7f329e`) + [AuthValidatorTests.cs](backend/PcBuilder.Tests/Auth/AuthValidatorTests.cs) |
-| Manage environments using built-in operating system tools; `key`, `trainee` | Partially covered | [docker-compose.yml:61-70](docker-compose.yml#L61) (`d1b6c4c`) + [frontend/Dockerfile](frontend/Dockerfile#L9) envsubst |
+| Manage collections of data using language; `key`, `trainee` | Covered | [UpdateBuildCommandHandler.cs:107-134](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/Modules/PcBuilds/PcBuilds.Application/Handlers/UpdateBuildCommandHandler.cs#L107) (`9f5b4b8`) |
+| Store, reuse, and operate on basic data types; `key`, `trainee` | Covered | [EfCoreCandidatePruner.cs:74](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/Modules/PcBuilds/PcBuilds.Infrastructure/AutoBuilder/EfCoreCandidatePruner.cs#L74) (`32042bc`) |
+| Use and maintain language operators and comments; `key`, `trainee` | Covered | [BuildAssembler.cs:59-110](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/Modules/PcBuilds/PcBuilds.Infrastructure/AutoBuilder/BuildAssembler.cs#L59) (`32042bc`) |
+| Use basic structures for storing and reusing information; `key`, `trainee` | Covered | [GetUserPriceAlertsHandler.cs:28-115](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/Modules/Components/Components.Application/Handlers/GetUserPriceAlertsHandler.cs#L28) (`1e1a48f`) |
+| Apply and maintain control flow structures; `key`, `junior` | Partially covered | [CpuMotherboardSocketRuleTests.cs](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.Tests/Compatibility/CpuMotherboardSocketRuleTests.cs) (`9f5b4b8`, 36/36 tests pass) + [BuildAssembler.cs:60-110](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/Modules/PcBuilds/PcBuilds.Infrastructure/AutoBuilder/BuildAssembler.cs#L60) |
+| Handle exceptions using language capabilities; `key`, `junior` | Partially covered | [GlobalExceptionHandlerMiddleware.cs:17-76](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.Api/Middleware/GlobalExceptionHandlerMiddleware.cs#L17) (`9f5b4b8`) |
+| Handle user interaction with events handlers; `junior` | Partially covered | [ReportModal.tsx:46](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/frontend/src/components/ReportModal/ReportModal.tsx#L46) (`b7f329e`) |
+| Reuse and encapsulate related data and behavior; `key`, `junior` | Partially covered | Auto-builder interface/model split, `32042bc` ([AssemblyContext.cs](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/Modules/PcBuilds/PcBuilds.Application/AutoBuilder/Models/AssemblyContext.cs#L3)) |
+| Use built-in iterators to traverse through different types of collections; `key`, `junior` | Partially covered | [PowerSupplyGpuConnectorRule.cs:50-62](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/Modules/PcBuilds/PcBuilds.Application/Compatibility/Rules/PowerSupplyGpuConnectorRule.cs#L50) (`aa971d4`) |
+| Create and use custom exceptions; `middle` | Partially covered | `9f5b4b8` diff (KeyNotFoundException → NotFoundException/ForbiddenException) + [GlobalExceptionHandlerMiddleware.cs:46](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.Api/Middleware/GlobalExceptionHandlerMiddleware.cs#L46) |
+| Generate documentation through tools or libraries; `key`, `middle` | Partially covered | [IComponentCompatibilityFilter.cs:5-39](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/Modules/PcBuilds/PcBuilds.Application/Compatibility/PreFilter/IComponentCompatibilityFilter.cs#L5) (`32042bc`) + README `6c4d5d5` |
+| Simplify database management using libraries; `key`, `middle` | Partially covered | `aa9737d` fluent-config refactor ([ApplicationDbContext.cs:69](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.Persistence/Data/ApplicationDbContext.cs#L69)) + `9f5b4b8` Repository/UoW removal |
+| Validate data with tools and libraries; `middle` | Covered (edge-case tests partial) | [ResolveReportCommandValidator.cs:14-32](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/Modules/Moderation/Moderation.Application/Validators/ResolveReportCommandValidator.cs#L14) (`b7f329e`) + [AuthValidatorTests.cs](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.Tests/Auth/AuthValidatorTests.cs) |
+| Manage environments using built-in operating system tools; `key`, `trainee` | Partially covered | [docker-compose.yml:61-70](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/docker-compose.yml#L61) (`d1b6c4c`) + [frontend/Dockerfile](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/frontend/Dockerfile#L9) envsubst |
 | Debug applications using debugging tools and techniques; `key`, `junior` | Partially covered | `baebe02` (RequiredPowerSupplyRule + DataCorrectionService root cause), `9c13fd0` |
 | Manage project dependencies with package managers; `key`, `junior` | Partially covered | `2e73e3d` (SignalR + lock), `38837d5` (i18n + lock), `9f5b4b8` per-module NuGet split |
 | Use version control tools to manage source code changes; `key`, `junior` | Partially covered | PR #20 `fix-scraping` (`29c0509`), an isolated per-task branch; 108 commits |
-| Containerize application for simplified distribution; `middle` | Covered | [backend/PcBuilder.Api/Dockerfile](backend/PcBuilder.Api/Dockerfile#L1-L39) (`d1b6c4c`) + [deploy.yml](.github/workflows/deploy.yml#L23-L81) (Deploy runs succeed) |
-| Distribute source code and changes using version control tools; `key`, `middle` | Partially covered | `59f4d8c` restructure keeping history (264 renames) + [deploy.yml:17](.github/workflows/deploy.yml#L17) deploys tagged by SHA |
-| Manage applications with framework command line interfaces; `key`, `trainee` | Covered | [Migrations/](backend/PcBuilder.Persistence/Migrations) (e.g. `4d69654` migration + entity) + [deploy.yml:121-126](.github/workflows/deploy.yml#L121) `dotnet ef` |
-| Apply security practices and approaches to protect the application with framework; `key`, `junior` | Partially covered | [Program.cs:152-180](backend/PcBuilder.Api/Program.cs#L152) JWT + ownership checks e.g. [DeleteBuildCommandHandler.cs:27](backend/Modules/PcBuilds/PcBuilds.Application/Handlers/DeleteBuildCommandHandler.cs#L27) |
-| Use framework capabilities to implement basic navigation; `key`, `junior` | Partially covered | [App.tsx:28-64](frontend/src/App.tsx#L28) + [RequireAuth.tsx:12-20](frontend/src/components/RequireAuth.tsx#L12) (`c991fff`, `3eee7fe`) |
-| Extend basic server capabilities with middleware; `key`, `middle` | Partially covered | [Program.cs:199-216](backend/PcBuilder.Api/Program.cs#L199) pipeline + [GlobalExceptionHandlerMiddleware.cs](backend/PcBuilder.Api/Middleware/GlobalExceptionHandlerMiddleware.cs#L17) (`9f5b4b8`) |
-| Handle exceptions using framework capabilities; `key`, `middle` | Partially covered | [GlobalExceptionHandlerMiddleware.cs](backend/PcBuilder.Api/Middleware/GlobalExceptionHandlerMiddleware.cs#L17) + `Result<T>` mapping in 8 controllers (57×, mostly `b7f329e`) |
-| Apply community-recommended practices and methodologies for automating testing; `key`, `junior` | Partially covered | `PcBuilder.Tests` (`9f5b4b8`, 36/36 pass, Method_Scenario_Expected names) + [ci.yml:30-31](.github/workflows/ci.yml#L30) |
-| Structure tests using framework capabilities; `key`, `junior` | Partially covered | [ValidationBehaviorTests.cs:10-20](backend/PcBuilder.Tests/SharedKernel/ValidationBehaviorTests.cs#L10) private test doubles + per-folder grouping (`9f5b4b8`) |
-| Use assertions to validate test outcomes; `key`, `junior` | Covered | [CpuMotherboardSocketRuleTests.cs:12-78](backend/PcBuilder.Tests/Compatibility/CpuMotherboardSocketRuleTests.cs#L12) severity/edge assertions; 76 assertions, 36/36 pass |
-| Use dummy data for testing; `key`, `junior` | Partially covered | [RamMotherboardRuleTests.cs:23-47](backend/PcBuilder.Tests/Compatibility/RamMotherboardRuleTests.cs#L23) + [AuthValidatorTests.cs](backend/PcBuilder.Tests/Auth/AuthValidatorTests.cs#L11) (`9f5b4b8`) |
+| Containerize application for simplified distribution; `middle` | Covered | [backend/PcBuilder.Api/Dockerfile](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.Api/Dockerfile#L1-L39) (`d1b6c4c`) + [deploy.yml](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/.github/workflows/deploy.yml#L23-L81) (Deploy runs succeed) |
+| Distribute source code and changes using version control tools; `key`, `middle` | Partially covered | `59f4d8c` restructure keeping history (264 renames) + [deploy.yml:17](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/.github/workflows/deploy.yml#L17) deploys tagged by SHA |
+| Manage applications with framework command line interfaces; `key`, `trainee` | Covered | [Migrations/](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.Persistence/Migrations) (e.g. `4d69654` migration + entity) + [deploy.yml:121-126](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/.github/workflows/deploy.yml#L121) `dotnet ef` |
+| Apply security practices and approaches to protect the application with framework; `key`, `junior` | Partially covered | [Program.cs:152-180](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.Api/Program.cs#L152) JWT + ownership checks e.g. [DeleteBuildCommandHandler.cs:27](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/Modules/PcBuilds/PcBuilds.Application/Handlers/DeleteBuildCommandHandler.cs#L27) |
+| Use framework capabilities to implement basic navigation; `key`, `junior` | Partially covered | [App.tsx:28-64](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/frontend/src/App.tsx#L28) + [RequireAuth.tsx:12-20](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/frontend/src/components/RequireAuth.tsx#L12) (`c991fff`, `3eee7fe`) |
+| Extend basic server capabilities with middleware; `key`, `middle` | Partially covered | [Program.cs:199-216](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.Api/Program.cs#L199) pipeline + [GlobalExceptionHandlerMiddleware.cs](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.Api/Middleware/GlobalExceptionHandlerMiddleware.cs#L17) (`9f5b4b8`) |
+| Handle exceptions using framework capabilities; `key`, `middle` | Partially covered | [GlobalExceptionHandlerMiddleware.cs](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.Api/Middleware/GlobalExceptionHandlerMiddleware.cs#L17) + `Result<T>` mapping in 8 controllers (57×, mostly `b7f329e`) |
+| Apply community-recommended practices and methodologies for automating testing; `key`, `junior` | Partially covered | `PcBuilder.Tests` (`9f5b4b8`, 36/36 pass, Method_Scenario_Expected names) + [ci.yml:30-31](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/.github/workflows/ci.yml#L30) |
+| Structure tests using framework capabilities; `key`, `junior` | Partially covered | [ValidationBehaviorTests.cs:10-20](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.Tests/SharedKernel/ValidationBehaviorTests.cs#L10) private test doubles + per-folder grouping (`9f5b4b8`) |
+| Use assertions to validate test outcomes; `key`, `junior` | Covered | [CpuMotherboardSocketRuleTests.cs:12-78](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.Tests/Compatibility/CpuMotherboardSocketRuleTests.cs#L12) severity/edge assertions; 76 assertions, 36/36 pass |
+| Use dummy data for testing; `key`, `junior` | Partially covered | [RamMotherboardRuleTests.cs:23-47](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.Tests/Compatibility/RamMotherboardRuleTests.cs#L23) + [AuthValidatorTests.cs](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.Tests/Auth/AuthValidatorTests.cs#L11) (`9f5b4b8`) |
 | Use unit test techniques; `key`, `junior` | Partially covered | `PcBuilder.Tests` rule/validator tests (`9f5b4b8`), kept up to date in `886fe99`; 36/36 pass |
-| Create components and modules using basic design techniques; `trainee` | Covered | Notifications module (`2e73e3d`): [NotificationSignalRPublisher.cs](backend/PcBuilder.Api/RealTime/NotificationSignalRPublisher.cs) + hub + `NotificationContext.tsx` |
+| Create components and modules using basic design techniques; `trainee` | Covered | Notifications module (`2e73e3d`): [NotificationSignalRPublisher.cs](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.Api/RealTime/NotificationSignalRPublisher.cs) + hub + `NotificationContext.tsx` |
 | Create reusable structures by applying design strategies and methodologies; `junior` | Covered | 15 `ICompatibilityRule` strategies + `0c1f484` Pagination extraction (used in 6 pages) |
-| Implement solutions based on different requirements types; `junior` | Partially covered | Auto-builder `32042bc`/`d327fbb`: [GreedyAutoBuilderService.cs:44-185](backend/Modules/PcBuilds/PcBuilds.Infrastructure/AutoBuilder/GreedyAutoBuilderService.cs#L44) |
-| Select data from a database using query language; `key`; `trainee` | Covered | [GetPublicBuildsQueryHandler.cs:25-124](backend/Modules/PcBuilds/PcBuilds.Application/Handlers/GetPublicBuildsQueryHandler.cs#L25) (`fc036b9`, `90ef3fa`, `a74841a`) |
-| Create and modify database objects; `key`, `junior` | Covered | `1e1a48f` price tables + unique composite indexes + back-fill SQL; [UserConfiguration.cs:31](backend/PcBuilder.Persistence/Data/EntitiesConfigurations/UserConfiguration.cs#L31) filtered unique index |
-| Generate Dummy Data for Testing Environments; `junior` | Not found | (only [AdminSeeder.cs](backend/PcBuilder.Api/Services/AdminSeeder.cs#L9) + role `HasData`, `4d69654`) |
-| Order and group data from a database using query language; `key`, `junior` | Partially covered | [GetAdminUsersQueryHandler.cs:46-50](backend/Modules/Moderation/Moderation.Application/Handlers/GetAdminUsersQueryHandler.cs#L46) server-side GroupBy (`b7f329e`) + `ThenBy` in pruner |
-| Implement and modify database structure; `key`, `middle` | Partially covered | [PcBuildConfiguration.cs:26-90](backend/PcBuilder.Persistence/Data/EntitiesConfigurations/PcBuildConfiguration.cs#L26) delete behaviours (`aa9737d`) + `68c2341` RenameTable migration |
+| Implement solutions based on different requirements types; `junior` | Partially covered | Auto-builder `32042bc`/`d327fbb`: [GreedyAutoBuilderService.cs:44-185](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/Modules/PcBuilds/PcBuilds.Infrastructure/AutoBuilder/GreedyAutoBuilderService.cs#L44) |
+| Select data from a database using query language; `key`; `trainee` | Covered | [GetPublicBuildsQueryHandler.cs:25-124](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/Modules/PcBuilds/PcBuilds.Application/Handlers/GetPublicBuildsQueryHandler.cs#L25) (`fc036b9`, `90ef3fa`, `a74841a`) |
+| Create and modify database objects; `key`, `junior` | Covered | `1e1a48f` price tables + unique composite indexes + back-fill SQL; [UserConfiguration.cs:31](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.Persistence/Data/EntitiesConfigurations/UserConfiguration.cs#L31) filtered unique index |
+| Generate Dummy Data for Testing Environments; `junior` | Not found | (only [AdminSeeder.cs](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.Api/Services/AdminSeeder.cs#L9) + role `HasData`, `4d69654`) |
+| Order and group data from a database using query language; `key`, `junior` | Partially covered | [GetAdminUsersQueryHandler.cs:46-50](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/Modules/Moderation/Moderation.Application/Handlers/GetAdminUsersQueryHandler.cs#L46) server-side GroupBy (`b7f329e`) + `ThenBy` in pruner |
+| Implement and modify database structure; `key`, `middle` | Partially covered | [PcBuildConfiguration.cs:26-90](https://github.com/viktorpekhun/PcBuilder/blob/7513b6d948eb794fcc5cdf2f34729253275466a3/backend/PcBuilder.Persistence/Data/EntitiesConfigurations/PcBuildConfiguration.cs#L26) delete behaviours (`aa9737d`) + `68c2341` RenameTable migration |
